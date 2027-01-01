@@ -4,7 +4,7 @@ Silent Riot is a guitar amp simulator: one amplifier, modelled stage by stage. T
 12AX7 preamp stages feed a long-tail-pair phase inverter and a push-pull pair of
 EL84 power tubes, with a power supply that sags when you dig in. Three knobs
 (GAIN, SHAPE, VOLUME) run the amp; an EFFECTS section, a cabinet IR loader and a
-live tuner sit around it. It runs as a VST3 plugin or as a standalone app.
+live tuner sit around it. It runs as a VST3 plugin, an AU plugin (macOS) or a standalone app.
 
 ![Silent Riot main window](../../resources/images/silent-riot-main.png)
 
@@ -28,9 +28,8 @@ shows for automation, the range and the default.
 
 ## Quick start
 
-1. **Load it.** Install the VST3 (`Silent Riot.vst3`) into your host's VST3
-   folder — `~/.vst3` on Linux, `C:\Program Files\Common Files\VST3` on
-   Windows — and insert it on a mono or stereo guitar track. Or run the
+1. **Load it.** Install the plugin into your host's plugin folder
+   ([where, per system](../../README.md#install)) and insert it on a mono or stereo guitar track. Or run the
    standalone app and pick your audio interface under **Options → Audio/MIDI
    Settings**, then the input your guitar is in under the gear's **Input**
    ([Settings](presets-and-settings.md#audio-input-standalone-only)). To build it yourself, see [Building](../dev/building.md).

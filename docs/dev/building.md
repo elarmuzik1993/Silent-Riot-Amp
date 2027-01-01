@@ -4,7 +4,7 @@ Silent Riot builds with CMake (3.22 or newer) and a C++17 compiler. CMake downlo
 **7.0.12** (and, for tests, Catch2 **v3.5.2**) with `FetchContent` on the first configure,
 so that first configure needs network access and takes a few minutes.
 
-It builds two formats: **VST3** and **Standalone**.
+It builds **VST3** and **Standalone**, and on macOS also **AU**.
 
 ## Linux (Ubuntu)
 
@@ -80,6 +80,36 @@ A `vswhere.exe is not recognized` line during configure is harmless.
 
 The VST3 lands in `<dir>\SilentRiot_artefacts\Release\VST3\Silent Riot.vst3`; copy it to
 `C:\Program Files\Common Files\VST3\` to make it visible to hosts.
+
+## macOS
+
+You need Xcode or its command line tools (`xcode-select --install`), CMake and Ninja
+(`brew install cmake ninja`). The same script as on Linux then builds for your Mac's own
+processor, with the same output folders; the AU lands beside the others, in
+`<dir>/SilentRiot_artefacts/<type>/AU/Silent Riot.component`:
+
+```bash
+./scripts/build.sh release
+```
+
+The release package runs on Apple Silicon and Intel. `scripts/package_macos.sh` checks that,
+the minimum macOS version and the signature, then writes the zip and its checksum:
+
+```bash
+cmake -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+cmake --build build-release
+bash scripts/package_macos.sh build-release/SilentRiot_artefacts/Release 0.5.0
+```
+
+`CMakeLists.txt` sets the minimum to macOS 11. Don't raise it to 15 or later: JUCE 7.0.12
+calls an API that is gone there, and stops compiling.
+
+Hosts look in `~/Library/Audio/Plug-Ins/VST3/` and `~/Library/Audio/Plug-Ins/Components/`.
+After copying the AU there, check it the way Logic Pro does:
+
+```bash
+auval -v aufx SiRi Mnlt
+```
 
 ## CMake options
 

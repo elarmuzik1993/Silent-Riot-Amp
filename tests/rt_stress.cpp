@@ -22,6 +22,7 @@
 // recorded, so it can gate a release.
 // ═══════════════════════════════════════════════════════════════
 
+#include "message_loop.h"
 #include "rt_probe.h"
 
 #include "PluginProcessor.h"
@@ -522,7 +523,7 @@ void allEffectsOn(Amp& a)
 
 // ── Audio thread ────────────────────────────────────────────────
 // Every scenario runs on a thread of its own, while the real JUCE message
-// thread (main(), in runDispatchLoop()) pumps beside it — so the processor's
+// thread (main(), in runBesideMessageLoop()) pumps beside it — so the processor's
 // timer (latency report, IR_INDEX changes), the IR loader and the
 // convolution's background thread all behave as they do in a host, instead
 // of being starved by the test.
@@ -1467,8 +1468,8 @@ int main(int argc, char* argv[])
         const rt::Counts before = rt::snapshot();
         {
             rt::Scope s;
-            volatile auto* p = new int[16];
-            delete[] const_cast<int*>(p);
+            // Called directly: Clang removes an unused new/delete expression pair.
+            ::operator delete(::operator new(64));
 #if SR_RT_INTERPOSE_PTHREAD
             JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE("-Wzero-as-null-pointer-constant")
             pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
@@ -1507,7 +1508,7 @@ int main(int argc, char* argv[])
     // message thread for the whole run (JUCE's runDispatchLoopUntil is
     // compiled out of the plugin's modules, and the harness must not be the
     // reason a timer never fires).
-    std::thread driver([&]
+    sr::test::runBesideMessageLoop([&]
     {
         if (wanted("load"))      scenarioLoad(0.5 * s, quick);
         if (wanted("blocks"))    scenarioBlocks(4.0 * s);
@@ -1523,10 +1524,7 @@ int main(int argc, char* argv[])
         if (wanted("mono"))      scenarioMono(3.0 * s);
         if (wanted("stability")) scenarioStability(20.0 * s);
         if (overblock)           scenarioOverBlock();
-        juce::MessageManager::getInstance()->stopDispatchLoop();
     });
-    juce::MessageManager::getInstance()->runDispatchLoop();
-    driver.join();
 
     const double elapsed = std::chrono::duration<double>(Clock::now() - t0).count();
 

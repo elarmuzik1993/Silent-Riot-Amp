@@ -18,6 +18,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 #include "PluginProcessor.h"
+#include "message_loop.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -95,14 +96,10 @@ struct ProcessorHarness
     // it sees and assert after this returns.
     void withMessageLoop(const std::function<void()>& audio)
     {
-        auto* mm = juce::MessageManager::getInstance();
         std::exception_ptr failed;
-        std::thread th([&] {
+        runBesideMessageLoop([&] {
             try { audio(); } catch (...) { failed = std::current_exception(); }
-            mm->stopDispatchLoop();
         });
-        mm->runDispatchLoop();
-        th.join();
         if (failed) std::rethrow_exception(failed);
     }
 

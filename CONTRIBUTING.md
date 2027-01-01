@@ -91,7 +91,8 @@ project itself uses AI, and what you confirm when you contribute AI-assisted wor
    the full `rt_stress` matrix (any real-time violation stops the release), then builds the
    packages and uses the `[x.y.z]` section as the release notes (falling back to
    `[Unreleased]` if the section was not renamed). The Linux package is built on Ubuntu 24.04
-   and checked to run on any x86-64 CPU with glibc 2.39 (`scripts/check_linux_portability.sh`).
+   and checked to run on any x86-64 CPU with glibc 2.39 (`scripts/check_linux_portability.sh`);
+   the macOS one is checked to run on Apple Silicon and Intel (`scripts/package_macos.sh`).
    To try the packaging without publishing, run `release.yml` by hand (Actions, "Run workflow").
 
 ## Licence

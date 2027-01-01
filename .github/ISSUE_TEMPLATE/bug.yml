@@ -35,6 +35,7 @@ body:
       label: Plugin format
       options:
         - VST3
+        - AU
         - Standalone
     validations:
       required: true

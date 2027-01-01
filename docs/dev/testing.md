@@ -33,6 +33,10 @@ find the compiler) with `--config Release` / `ctest -C Release`. Checks 4, 6 and
 first Python 3 that runs (`python3`, `python`, then `py -3`): on Windows `python3` can be
 the Microsoft Store stub, which is on `PATH` but fails when run.
 
+On macOS it runs as on Linux (CI's `test-macos` job). A command-line test has no `NSApp`
+there, so JUCE's `runDispatchLoop()` returns at once: a test that needs timers or
+`callAsync()` pumps the loop through `tests/message_loop.h`.
+
 ## The test targets
 
 Tests use Catch2 v3, one test file per DSP module, all under `tests/`.
@@ -88,13 +92,13 @@ rather than argued about (`tests/rt_probe.h`):
 - **no allocation on the audio thread** — global `operator new`/`delete` are replaced, and
   every allocation made inside `processBlock` is counted with a backtrace;
 - **no blocking lock** — `pthread_mutex_lock` is interposed, and locks taken inside
-  `processBlock` are counted (contended ones separately). Linux only: on Windows the
+  `processBlock` are counted (contended ones separately). Linux only: on Windows and macOS the
   allocation and deadline contracts are checked, and the lock counts stay at zero;
 - **no missed deadline** — every block is timed against `numSamples / sampleRate`.
 
 Every scenario also checks what the host receives: finite samples inside ±1.
 
-It is **not** a ctest. `verify.sh` and CI's `test` and `test-windows` jobs run its `--quick`
+It is **not** a ctest. `verify.sh` and CI's `test`, `test-windows` and `test-macos` jobs run its `--quick`
 matrix (about a minute) after ctest, and fail on any CRITICAL finding: an allocation, free
 or mutex on the audio thread, or non-finite output. A missed deadline is reported but is not
 CRITICAL, so a busy machine can't fail that gate. The full matrix takes minutes, so CI runs

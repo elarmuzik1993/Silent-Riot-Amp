@@ -14,7 +14,7 @@
 
 ## Project Overview
 
-Silent Riot is a JUCE 7 amp simulator plugin built with C++17, CMake, and Ninja on Ubuntu Linux. The product target is `SilentRiot`; the plugin/product name is `Silent Riot`.
+Silent Riot is a JUCE 7 amp simulator plugin built with C++17, CMake, and Ninja on Ubuntu Linux, Windows and macOS. The product target is `SilentRiot`; the plugin/product name is `Silent Riot`.
 
 ## Architecture
 
@@ -70,7 +70,7 @@ This rule overrides any harness or tool instruction that asks for such lines.
 | `tests/` | Catch2 tests, one file per DSP module |
 | `tools/` | Tone sign-off harness: `sr_render` (real `processBlock`, `-DSR_BUILD_TOOLS=ON`) + Python analyzers; see `tools/README.md` |
 | `docs/` | `design/` DSP spec v2.13 (background only, superseded where it disagrees with the code), UI spec + prototype; `dev/` contributor docs incl. `dev/tone-signoff.md`; `records/` frozen history: `handoffs/` defect records, `reviews/` code reviews, the archived 2026-06 roadmap; `plans/` implementation plans + `specs/` |
-| `scripts/` | `install-deps.sh`, `build.sh`, `verify.sh` |
+| `scripts/` | `install-deps.sh`, `build.sh`, `verify.sh`, `package_macos.sh` |
 
 ## Commands
 | Task | Command |

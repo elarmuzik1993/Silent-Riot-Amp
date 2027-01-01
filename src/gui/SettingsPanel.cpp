@@ -255,7 +255,12 @@ void SettingsPanel::paint(juce::Graphics& g)
 
     g.setFont(Fonts::ui(Fonts::Sizes::small));
     g.setColour(Colours::label);
-    g.drawText(juce::CharPointer_UTF8("VST3 / Standalone \xe2\x80\x94 Monolit Beatz"), L.aboutDetail,
+   #if JUCE_MAC
+    const auto formats = juce::CharPointer_UTF8("VST3 / AU / Standalone \xe2\x80\x94 Monolit Beatz");
+   #else
+    const auto formats = juce::CharPointer_UTF8("VST3 / Standalone \xe2\x80\x94 Monolit Beatz");
+   #endif
+    g.drawText(formats, L.aboutDetail,
                juce::Justification::centredLeft, false);
 
     // License: free and open source (GPLv3) — there is no activation
