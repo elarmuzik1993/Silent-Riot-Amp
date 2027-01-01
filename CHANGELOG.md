@@ -10,6 +10,13 @@ pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- **macOS**: Silent Riot now runs on macOS 11 and later, on Apple Silicon and Intel, as VST3,
+  Standalone and **AU** (for Logic Pro and GarageBand). It sounds the same as on Windows and
+  Linux. The builds are not notarized by Apple, so macOS blocks them until you clear the
+  download flag: see Install in the README. [#69]
+
 ### Fixed
 
 - The IR LOADER panel now follows host automation of the IR selection and a loaded session or
@@ -148,3 +155,4 @@ play louder** (see Changed).
 [0.4.0]: https://github.com/elarmuzik1993/Silent-Riot-Amp/releases/tag/v0.4.0
 [#43]: https://github.com/elarmuzik1993/Silent-Riot-Amp/issues/43
 [#45]: https://github.com/elarmuzik1993/Silent-Riot-Amp/issues/45
+[#69]: https://github.com/elarmuzik1993/Silent-Riot-Amp/issues/69

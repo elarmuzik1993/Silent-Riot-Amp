@@ -21,7 +21,7 @@ When two sources disagree, trust them in this order: **the code** > `CLAUDE.md` 
 
 | Doc | What it covers | Status |
 |---|---|---|
-| [`dev/building.md`](dev/building.md) | Building on Linux and Windows, CMake options, where the plugin lands | maintained |
+| [`dev/building.md`](dev/building.md) | Building on Linux, Windows and macOS, CMake options, where the plugin lands | maintained |
 | [`dev/testing.md`](dev/testing.md) | `verify.sh`, the three test targets, the processor test harness | maintained |
 | [`dev/architecture.md`](dev/architecture.md) | Voltage domain, signal chain, source layout, threading, state | maintained |
 | [`dev/tone-lock.md`](dev/tone-lock.md) | The frozen sound (`tone-v1`): what the tone lock test guards and how the sound may change | maintained |

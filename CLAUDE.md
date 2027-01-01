@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-**Silent Riot** (v0.4.0) is a JUCE 7 amp simulator plugin (VST3/Standalone) by Monolit Beatz. Built with C++17, CMake, and Ninja on Ubuntu Linux.
+**Silent Riot** (v0.4.0) is a JUCE 7 amp simulator plugin (VST3/Standalone, plus AU on macOS) by Monolit Beatz. Built with C++17, CMake, and Ninja on Ubuntu Linux, Windows and macOS.
 
 ## Key Specs
 
@@ -61,7 +61,7 @@ src/
 ```bash
 ./scripts/install-deps.sh          # Ubuntu deps (one-time)
 ./scripts/build.sh                 # Debug build (Ninja)
-./scripts/build.sh release         # Release build
+./scripts/build.sh release         # Release build (Linux, macOS)
 cmake -B build -DSR_BUILD_TESTS=ON # Build with tests
 ```
 

@@ -16,8 +16,8 @@ rating **7.5/10**) to a **competitive 1.0**. It is scoped to three deliberate de
 - **Differentiation bet:** _Perfect one amp + real cabs_ — depth over breadth, the
   boutique route. The product is the **feel and tone of a single EL84 voicing**, not a
   feature checklist.
-- **Platform priority:** Polish **Windows + Linux** first. macOS / AU / AAX explicitly
-  deferred.
+- **Platform priority:** **Windows + Linux** first; macOS (VST3, AU, Standalone) joined
+  2027-01-01, unsigned. AAX explicitly deferred.
 
 > Companion to `docs/records/roadmap-2026-06-audit.md` (the engineering-to-1.0 audit). That doc closed the
 > correctness/CI/release-eng gaps (P0–P4, all merged). This doc is about turning the
@@ -175,8 +175,7 @@ no rough edges; level-matchable output.
 - [ ] **[M] Manual + support.** A short user manual, a changelog, and an update
   mechanism. Boutique buyers expect responsiveness.
 - [ ] **[L] Post-launch backlog** (only after 1.0 finds players): revisit the parked **neural
-  capture** (now trainable against the frozen DSP), then **AU/macOS** if Mac demand
-  shows up. These are growth bets, not launch blockers.
+  capture** (now trainable against the frozen DSP). A growth bet, not a launch blocker.
 - [ ] **[L] Idea: cab-only mode** — play the input through the IR loader with the amp off, as a
   separate CAB ONLY toggle (PWR off stays silent for existing sessions). Needs: skip the amp loop and
   feed the trimmed input to `cabSim` (no change when the amp is on, so the tone lock is unaffected);
@@ -190,8 +189,9 @@ no rough edges; level-matchable output.
 
 Deferred by the chosen strategy — tracked so they don't creep into the launch:
 
-- **macOS / AU / AAX** — biggest reach-per-effort _later_, but needs a macOS CI runner +
-  Apple notarization (and an Avid agreement for AAX). Revisit post-launch on demand.
+- **AAX** — needs an Avid agreement. Revisit post-launch on demand.
+- **Apple notarization** — the macOS builds ship unsigned until there is an Apple Developer ID
+  (a yearly fee). Weigh it against donations, like Authenticode in Phase C.
 - **Neural / NAM-style capture** — parked until the DSP target is frozen (Phase A does
   that). A strong _v1.x_ differentiator, not a 1.0 gate.
 - **Multi-amp / FX suite** — directly contradicts the depth-over-breadth bet. Not now.
@@ -224,4 +224,4 @@ audit's strong scores). The 7.5 ceiling came entirely from _product_ gaps: synth
 cabs, an unfrozen tone, two known defects, and no release plumbing. This roadmap
 closes exactly those, in dependency order, without diluting the boutique bet — turning a
 strong engine into a free, open-source amp that can stand next to the established
-single-amp boutique releases on Windows and Linux.
+single-amp boutique releases on Windows, Linux and macOS.

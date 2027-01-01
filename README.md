@@ -1,6 +1,6 @@
 # Silent Riot
 
-**Silent Riot** is a free, open-source guitar amp simulator (VST3 and Standalone)
+**Silent Riot** is a free, open-source guitar amp simulator (VST3, AU and Standalone)
 that models a classic small tube amp, with the Orange Tiny Terror as its reference: two
 12AX7 preamp stages, a long-tail-pair phase inverter and a push-pull pair of EL84 power tubes. It has three knobs (GAIN, SHAPE,
 VOLUME) and a 15W/7W switch. The amp is modelled stage by stage, including the power
@@ -14,9 +14,9 @@ you dig in, and gets its feel from the circuit rather than from a fixed curve.
 >   as a clearly marked tone update, never silently.
 > - There are no bundled speaker IRs yet. Use the built-in filter cabinet, or load your
 >   own impulse responses.
-> - Windows and Linux, VST3 and Standalone. No macOS or AU yet.
+> - Windows, Linux and macOS (11 or later, Apple Silicon and Intel). AU is macOS only.
 > - Builds are not code-signed yet, so Windows may show a SmartScreen warning the first
->   time. Known issues are listed in the [CHANGELOG](CHANGELOG.md).
+>   time, and macOS blocks the download until you [clear it](#macos). Known issues are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## Features
 
@@ -41,15 +41,30 @@ you dig in, and gets its feel from the circuit rather than from a fixed curve.
 
 Download the archive for your system from the
 [latest release](https://github.com/elarmuzik1993/Silent-Riot-Amp/releases/latest),
-unpack it, and copy the `Silent Riot.vst3` folder into place (or build from source, below):
+unpack it, and copy the plugin into place (or build from source, below):
 
-| OS | VST3 goes in | Standalone |
+| OS | Plugin goes in | Standalone |
 |---|---|---|
 | Linux | `~/.vst3/` (per user) or `/usr/lib/vst3/` | run `Silent Riot` from the unpacked archive |
 | Windows | `C:\Program Files\Common Files\VST3\` | run `Silent Riot.exe` |
+| macOS | `Silent Riot.vst3` in `~/Library/Audio/Plug-Ins/VST3/`, `Silent Riot.component` (AU, for Logic Pro and GarageBand) in `~/Library/Audio/Plug-Ins/Components/` | move `Silent Riot.app` to Applications |
 
 Then insert it on a mono or stereo guitar track. The [manual's quick start](docs/manual/README.md#quick-start)
 covers input level and a first tone.
+
+### macOS
+
+The Mac builds are not notarized by Apple, so macOS blocks them after a browser download.
+Once the files are in place, clear the download flag in Terminal, for whichever you installed:
+
+```bash
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Silent Riot.vst3"
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Silent Riot.component"
+xattr -dr com.apple.quarantine "/Applications/Silent Riot.app"
+```
+
+Then restart your host so it rescans. The standalone asks for the microphone the first time:
+allow it, as that is how macOS names every audio input, your interface included.
 
 ## Build from source
 
@@ -61,7 +76,7 @@ On Ubuntu:
 bash scripts/verify.sh        # optional: static checks + the full test suite
 ```
 
-JUCE and Catch2 are fetched automatically. Windows (MSVC), CMake options and output
+JUCE and Catch2 are fetched automatically. Windows (MSVC), macOS, CMake options and output
 paths are covered in [docs/dev/building.md](docs/dev/building.md).
 
 ## Documentation

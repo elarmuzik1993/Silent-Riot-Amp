@@ -1,5 +1,16 @@
 cmake_minimum_required(VERSION 3.22)
 
+# ── macOS minimum version ───────────────────────
+# Must come before project(). Without it the target is the build machine's own
+# macOS: the binaries would not run on older systems, and JUCE 7.0.12 does not
+# compile for 15 or later (CGWindowListCreateImage is gone there). 11.0 is the
+# first macOS on Apple Silicon. Set in the environment too, because JUCE builds
+# its juceaide tool in a separate CMake run that does not inherit the variable.
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest macOS the binaries run on")
+    set(ENV{MACOSX_DEPLOYMENT_TARGET} "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+endif()
+
 project(SilentRiot
     VERSION 0.4.0
     LANGUAGES CXX
@@ -33,12 +44,17 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(JUCE)
 
 # ── Plugin target ───────────────────────────────
+set(SR_FORMATS VST3 Standalone)
+if(APPLE)
+    list(APPEND SR_FORMATS AU)    # Logic Pro and GarageBand load nothing else
+endif()
+
 juce_add_plugin(SilentRiot
     COMPANY_NAME            "Monolit Beatz"
     BUNDLE_ID               "com.monolitbeatz.SilentRiot"
     PLUGIN_MANUFACTURER_CODE Mnlt
     PLUGIN_CODE              SiRi
-    FORMATS                  VST3 Standalone    # add AU LV2 as needed
+    FORMATS                  ${SR_FORMATS}
     PRODUCT_NAME             "Silent Riot"
     IS_SYNTH                 FALSE
     NEEDS_MIDI_INPUT         FALSE
@@ -47,6 +63,10 @@ juce_add_plugin(SilentRiot
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD  TRUE
     VST3_COPY_DIR            "${CMAKE_SOURCE_DIR}/build/install/VST3"
+    AU_COPY_DIR              "${CMAKE_SOURCE_DIR}/build/install/AU"
+    # macOS gives an app silence, or ends it, unless it declares why it records.
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "Silent Riot needs audio input to play your guitar through the amp."
 )
 
 # ── Source files (mirrors spec Section 6 class hierarchy) ──

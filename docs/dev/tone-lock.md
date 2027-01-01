@@ -103,3 +103,4 @@ stays open behind an A/B (above).
 The references were recorded with MSVC on Windows. Linux/GCC differs from them only in bands
 below -64 dB (rounding noise, up to 0.5 dB; RMS within 0.0003 dB; CI measured bands up to -64 dB), so the silent floor is -60 dB on every
 platform instead of per-platform references. Real changes above that floor still fail.
+macOS on Apple Silicon (Clang) passes against the same references.
