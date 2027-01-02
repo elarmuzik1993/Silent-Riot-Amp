@@ -50,7 +50,7 @@ src/
 │   ├── filters/     OnePole.h, Biquad.h, FilterBank.h/.cpp, DynamicMillerLP.h
 │   ├── tubes/       TriodeWaveshaper, PentodeWaveshaper, GridConduction
 │   ├── power/       PowerSupplyModel, SagEnvelope, LTPSolver
-│   └── cabinet/     SpeakerCoupling, CabinetSim, IRLibrary, OTSaturation
+│   └── cabinet/     SpeakerCoupling, CabinetSim, FactoryIRs, UserIRState, OTSaturation
 ├── gui/             19 custom components (see GUI Architecture below)
 ├── PluginProcessor  Full signal chain (§2.5 processBlock)
 └── PluginEditor     GUI shell (window sized to content height)
@@ -128,7 +128,7 @@ Read the matching file **before** changing that area. The bullets below are the 
 - IR loading never happens on the audio thread, and the audio thread never posts it (`triggerAsyncUpdate()` locks). State goes through atomics; the processor's 20 Hz `timerCallback()` polls it and reports latency (`pendingLatency`). The timer takes `irStateLock`; never take it on the audio thread. Destroy the processor on the message thread.
 - `bufferTransfer.set()` is message-thread only; `.get()` is audio-thread only. `useIR` is set `true` only after the buffer is pushed.
 - Never pass JUCE's convolution `Normalise::yes`; the IR level match (`IRLevel.h`) passes `Normalise::no`. `installIRNow()` only from `prepareToPlay`.
-- IR_INDEX → convolution always through `applyUserIRIndex()`. The built-in cab's biquads run in every mode; don't gate or reset them.
+- IR_INDEX → convolution always through `applyUserIRIndex()`. Its range stays 0–32 (hosts store automation as 0..1 of it): 1–26 user IRs, 27–32 factory IRs; `irForIndex()` decides which. The built-in cab's biquads run in every mode; don't gate or reset them.
 - Hosts save and restore from any thread. `getStateInformation` serialises `copyState()`, reads `userIRs` under `irStateLock` and the editor settings under `uiStateLock`, and never writes the live `apvts.state`; nor does editor code (`setUIProperty`; `copyUserIR`, never a reference into `userIRs`). Never hold `irStateLock` while taking `uiStateLock`.
 - Enforced, not just written down: `rt_stress --quick` (allocation, free, mutex on the audio thread) in `verify.sh` and CI, ThreadSanitizer over the cross-thread scenarios (CI `tsan`, incl. `hostsave`), `verify.sh` check 8 for the editor.
 

@@ -44,12 +44,15 @@ public:
     // built-in cab.
     void stepIR(int delta);
 
-    // User IR list management
-    void addUserIR(const juce::String& name, int samples, double sampleRate,
-                   int irIndex, const juce::AudioBuffer<float>& audioData);
+    // The IR list, factory and user IRs alike, in the order added
+    void addIR(const juce::String& name, int samples, double sampleRate,
+               int irIndex, const juce::AudioBuffer<float>& audioData);
     void clearIRList();
     int getNumListedIRs() const { return static_cast<int>(irList.size()); }
     juce::String getListedIRName(int row) const { return irList[static_cast<size_t>(row)].name; }
+    int getListedIRIndex(int row) const { return irList[static_cast<size_t>(row)].irIndex; }
+    // The listed IR on IR_INDEX `irIndex`; empty when there is none.
+    juce::String getNameForIRIndex(int irIndex) const;
 
     std::function<void(int)> onIRSelected;
     std::function<void(const juce::File&)> onUserIRLoaded;

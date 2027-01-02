@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Boris Miscenco
 #include "PluginProcessor.h"
+#include "dsp/cabinet/FactoryIRs.h"
 #include "dsp/IdleOperatingPoint.h"
 #include "PluginEditor.h"
 
@@ -174,7 +175,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SilentRiotProcessor::createP
 
     params.push_back(std::make_unique<juce::AudioParameterInt>(
         juce::ParameterID{ Params::IDs::IR_INDEX, 1 }, "IR Selection",
-        0, sr::MAX_USER_IRS, 0));
+        0, sr::IR_INDEX_MAX, 0));
 
     // ── Effects module — all default OFF / dry (tone-neutral when bypassed) ──
     // Noise gate has no on/off toggle — it self-gates. Threshold is a 0–1 knob
@@ -1320,8 +1321,7 @@ void SilentRiotProcessor::changeProgramName(int, const juce::String&) {}
 bool SilentRiotProcessor::loadUserIR(const juce::File& file)
 {
     // Called from message thread (editor).
-    // Cap the slot count at the IR_INDEX parameter's max — past it, the
-    // clamped parameter would select a different IR than the one appended.
+    // Past the cap the new IR would land on a factory IR's number.
     if (static_cast<int>(userIRs.size()) >= sr::MAX_USER_IRS)
         return false;
 
@@ -1353,28 +1353,23 @@ bool SilentRiotProcessor::loadUserIR(const juce::File& file)
     return true;
 }
 
-void SilentRiotProcessor::selectUserIR(int userIndex)
+void SilentRiotProcessor::selectIR(int irIndex)
 {
-    // 0-based index into userIRs
     const juce::ScopedLock irLock(irStateLock);
-    if (userIndex < 0 || userIndex >= static_cast<int>(userIRs.size())) return;
+    if (sr::irForIndex(userIRs, irIndex) == nullptr) return;
 
-    auto& ir = userIRs[static_cast<size_t>(userIndex)];
-    juce::AudioBuffer<float> bufCopy(ir.audioData);
-    cabSim.loadIRFromBuffer(std::move(bufCopy), ir.sampleRate);
-
-    int paramIndex = userIndex + 1; // 1-based
-    cachedIRIndex = paramIndex;
+    // Cache and parameter first, as in selectBuiltInCab.
+    cachedIRIndex = irIndex;
     if (auto* param = apvts.getParameter(sr::Params::IDs::IR_INDEX))
-        param->setValueNotifyingHost(param->convertTo0to1(static_cast<float>(paramIndex)));
+        param->setValueNotifyingHost(param->convertTo0to1(static_cast<float>(irIndex)));
+    applyIRIndexParam(sr::IRLoad::Async);
 }
 
 void SilentRiotProcessor::selectBuiltInCab()
 {
     // Message thread. Applied here rather than left to the timer, like
-    // selectUserIR: the convolution turns off now. The cache is set first, as
-    // selectUserIR does, so no timer tick sees the new parameter value before
-    // it is applied.
+    // selectIR: the convolution turns off now. The cache is set first so no
+    // timer tick sees the new parameter value before it is applied.
     const juce::ScopedLock irLock(irStateLock);
     cachedIRIndex = 0;
     if (auto* param = apvts.getParameter(sr::Params::IDs::IR_INDEX))

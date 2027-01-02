@@ -18,10 +18,15 @@
 
 namespace sr {
 
-// Hard cap on user IR slots. The IR_INDEX parameter's max is derived from
-// this — the two must stay in lockstep, or a load past the cap makes the
-// clamped parameter select a different IR than the one shown in the UI.
-inline constexpr int MAX_USER_IRS = 32;
+// IR_INDEX's top value: 0 = the built-in cab, 1..MAX_USER_IRS = the user's IRs,
+// the rest = the factory IRs (FactoryIRs.h). Never change it: hosts store
+// automation as 0..1 of this range. A restore accepts this many user IRs,
+// since projects from before the factory IRs could hold 32.
+inline constexpr int IR_INDEX_MAX = 32;
+
+// Cap on user IRs for new loads: past it, a new IR would land on a factory
+// IR's number.
+inline constexpr int MAX_USER_IRS = 26;
 
 // Accepted user-IR sample-rate band. Shared by the load path (loadUserIR) and
 // the restore path (userIRsFromValueTree) so any IR that can be loaded in a
@@ -60,7 +65,7 @@ juce::ValueTree userIRsToValueTree(const std::vector<UserIREntry>& userIRs);
 // past the list, which disables the convolution (applyUserIRIndex).
 // A child that isn't an "IR" node counts as invalid too: the writer emits
 // nothing else, so any future child type must go after the IRs or elsewhere.
-// At most MAX_USER_IRS entries are returned.
+// At most IR_INDEX_MAX entries are returned.
 std::vector<UserIREntry> userIRsFromValueTree(const juce::ValueTree& irsNode);
 
 // Fade out the last IR_TRUNCATION_FADE_MS of every channel of `ir` (an IR cut
@@ -87,6 +92,10 @@ void fadeTruncatedTail(juce::AudioBuffer<float>& ir, double sampleRate);
 // hold, deliberately — restore keeps a silent IR rather than drop slots.
 bool readUserIRFromFile(const juce::File& file, UserIREntry& out);
 
+// The same, for an audio file held in memory (the factory IRs). `data` is only
+// read during the call.
+bool readUserIRFromMemory(const void* data, size_t size, const juce::String& name, UserIREntry& out);
+
 // How applyUserIRIndex() hands an IR to the convolution.
 //   Async: CabinetSim::loadIRFromBuffer() — safe while processBlock runs; the
 //          IR takes over a few blocks later, after JUCE's background build.
@@ -94,8 +103,8 @@ bool readUserIRFromFile(const juce::File& file, UserIREntry& out);
 //          NOT run concurrently with processBlock. prepareToPlay only.
 enum class IRLoad { Async, Now };
 
-// Make the convolution match IR_INDEX: 0 = IIR mode, 1..N = irs[irIndex-1].
-// Anything else (an automated index past the list, or a restored state with
+// Make the convolution match IR_INDEX: the IR irForIndex() (FactoryIRs.h) gives
+// for it, or IIR mode for 0. A number with no IR on it (an automated index past the list, or a restored state with
 // fewer IRs than its saved index) DISABLES the convolution rather than leaving
 // whatever IR was loaded before playing (review S2). Message thread only, or
 // prepareToPlay. Returns true when an IR was loaded.

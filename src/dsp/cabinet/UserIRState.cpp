@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Boris Miscenco
 #include "UserIRState.h"
+#include "FactoryIRs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -51,7 +52,7 @@ std::vector<UserIREntry> userIRsFromValueTree(const juce::ValueTree& irsNode)
 
     for (int i = 0; i < irsNode.getNumChildren(); ++i)
     {
-        if (static_cast<int>(result.size()) >= MAX_USER_IRS)
+        if (static_cast<int>(result.size()) >= IR_INDEX_MAX)
             break;
 
         // The writer emits only "IR" children, so anything else is corruption —
@@ -128,11 +129,8 @@ void fadeTruncatedTail(juce::AudioBuffer<float>& ir, double sampleRate)
     }
 }
 
-bool readUserIRFromFile(const juce::File& file, UserIREntry& out)
+static bool readIR(juce::AudioFormatReader* reader, const juce::String& name, UserIREntry& out)
 {
-    juce::AudioFormatManager mgr;
-    mgr.registerBasicFormats();
-    std::unique_ptr<juce::AudioFormatReader> reader(mgr.createReaderFor(file));
     if (!reader) return false;
 
     const int numSamples = static_cast<int>(
@@ -148,7 +146,7 @@ bool readUserIRFromFile(const juce::File& file, UserIREntry& out)
     if (!isValidUserIRFormat(numChannels, numSamples, reader->sampleRate))
         return false;
 
-    out.name = file.getFileNameWithoutExtension();
+    out.name = name;
     out.sampleRate = reader->sampleRate;
     out.numChannels = numChannels;
     out.numSamples = numSamples;
@@ -169,26 +167,38 @@ bool readUserIRFromFile(const juce::File& file, UserIREntry& out)
     return isLoadableIR(out.audioData);
 }
 
+bool readUserIRFromFile(const juce::File& file, UserIREntry& out)
+{
+    juce::AudioFormatManager mgr;
+    mgr.registerBasicFormats();
+    const std::unique_ptr<juce::AudioFormatReader> reader(mgr.createReaderFor(file));
+    return readIR(reader.get(), file.getFileNameWithoutExtension(), out);
+}
+
+bool readUserIRFromMemory(const void* data, size_t size, const juce::String& name, UserIREntry& out)
+{
+    juce::AudioFormatManager mgr;
+    mgr.registerBasicFormats();
+    const std::unique_ptr<juce::AudioFormatReader> reader(
+        mgr.createReaderFor(std::make_unique<juce::MemoryInputStream>(data, size, false)));
+    return readIR(reader.get(), name, out);
+}
+
 bool applyUserIRIndex(CabinetSim& cab, const std::vector<UserIREntry>& irs, int irIndex,
                       IRLoad load)
 {
-    // IR_INDEX maps directly onto user IR slots. The stock-IR table in
-    // CabinetSim is intentionally NOT reachable from this parameter today —
-    // the loader UI only populates user IRs, and the stock entries are
-    // synthetic placeholders (see docs/records/roadmap-2026-06-audit.md "Ship real cabinet IRs").
-    const int userIdx = irIndex - 1;
-    if (userIdx < 0 || userIdx >= static_cast<int>(irs.size()))
+    const auto* ir = irForIndex(irs, irIndex);
+    if (ir == nullptr)
     {
-        cab.setIRIndex(0);
+        cab.disableIR();
         return false;
     }
 
-    const auto& ir = irs[static_cast<size_t>(userIdx)];
-    juce::AudioBuffer<float> bufCopy(ir.audioData);
+    juce::AudioBuffer<float> bufCopy(ir->audioData);
     if (load == IRLoad::Now)
-        cab.installIRNow(std::move(bufCopy), ir.sampleRate);
+        cab.installIRNow(std::move(bufCopy), ir->sampleRate);
     else
-        cab.loadIRFromBuffer(std::move(bufCopy), ir.sampleRate);
+        cab.loadIRFromBuffer(std::move(bufCopy), ir->sampleRate);
     return true;
 }
 

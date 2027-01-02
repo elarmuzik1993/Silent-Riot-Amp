@@ -170,8 +170,16 @@ void IRLoaderPanel::openFileBrowser()
         });
 }
 
-void IRLoaderPanel::addUserIR(const juce::String& name, int samples, double sampleRate,
-                              int irIndex, const juce::AudioBuffer<float>& audioData)
+juce::String IRLoaderPanel::getNameForIRIndex(int irIndex) const
+{
+    for (const auto& entry : irList)
+        if (entry.irIndex == irIndex)
+            return entry.name;
+    return {};
+}
+
+void IRLoaderPanel::addIR(const juce::String& name, int samples, double sampleRate,
+                          int irIndex, const juce::AudioBuffer<float>& audioData)
 {
     irList.push_back({ name, samples, sampleRate, irIndex,
                        juce::AudioBuffer<float>(audioData) });
@@ -334,7 +342,7 @@ void IRLoaderPanel::paint(juce::Graphics& g)
     // Header
     g.setFont(Fonts::ui(Fonts::Sizes::micro, true));
     g.setColour(Colours::dim);
-    g.drawText("USER IMPULSE RESPONSES", juce::Rectangle<float>(8.0f, 6.0f, leftW - 16.0f, 14.0f),
+    g.drawText("IMPULSE RESPONSES", juce::Rectangle<float>(8.0f, 6.0f, leftW - 16.0f, 14.0f),
                juce::Justification::centredLeft, false);
 
     // Column headers

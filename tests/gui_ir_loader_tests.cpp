@@ -4,15 +4,17 @@
 // IR LOADER panel: the CAB view's arrows and the view switch. The arrows
 // step through the built-in cab (IR_INDEX 0) and every loaded IR, wrapping
 // both ways, and report each step through onIRSelected — the editor turns
-// 0 into selectBuiltInCab() and n into selectUserIR(n - 1).
+// 0 into selectBuiltInCab() and n into selectIR(n).
 // ═══════════════════════════════════════════════════════════════
 #include <catch2/catch_test_macros.hpp>
 #include "processor_harness.h"
 #include "PluginEditor.h"
+#include "dsp/cabinet/FactoryIRs.h"
 #include "gui/IRLoaderPanel.h"
 
 #include <juce_events/juce_events.h>
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <vector>
@@ -32,7 +34,7 @@ struct Panel
         ir.clear();
         ir.setSample(0, 0, 1.0f);
         for (int i = 1; i <= numIRs; ++i)
-            panel.addUserIR("ir" + juce::String(i), 64, 48000.0, i, ir);
+            panel.addIR("ir" + juce::String(i), 64, 48000.0, i, ir);
         panel.onIRSelected = [this](int idx) { reported.push_back(idx); };
     }
 };
@@ -125,13 +127,26 @@ struct EditorRig
 
     void frame() { editor->runTimerFrameForTest(1.0 / 30.0); }
 
-    // The panel lists exactly the processor's IRs, in order.
+    // The panel lists the factory IRs, then the processor's, in order, each
+    // under the number that plays it.
     void requireListMatches() const
     {
-        REQUIRE(panel->getNumListedIRs() == h.proc.getNumUserIRs());
+        const int numUser = h.proc.getNumUserIRs();
+        const int numFactory = std::min(sr::NUM_FACTORY_IRS, sr::IR_INDEX_MAX - numUser);
+        REQUIRE(panel->getNumListedIRs() == numFactory + numUser);
+        for (int i = 0; i < numFactory; ++i)
+        {
+            const int index = sr::IR_INDEX_MAX - numFactory + 1 + i;
+            CHECK(panel->getListedIRIndex(i) == index);
+            CHECK(panel->getListedIRName(i)
+                  == sr::factoryIRs()[static_cast<size_t>(index - sr::FIRST_FACTORY_IR_INDEX)].name);
+        }
         SilentRiotProcessor::UserIREntry ir;
         for (int i = 0; h.proc.copyUserIR(i, ir); ++i)
-            CHECK(panel->getListedIRName(i) == ir.name);
+        {
+            CHECK(panel->getListedIRIndex(numFactory + i) == i + 1);
+            CHECK(panel->getListedIRName(numFactory + i) == ir.name);
+        }
     }
 
     ~EditorRig() { editor.reset(); }
@@ -179,10 +194,10 @@ TEST_CASE("IR loader editor: a state restore rebuilds the list and selection (#4
         blank.proc.getStateInformation(empty);
     }
 
-    // Loaded into an instance whose editor is already open with no IRs.
+    // Loaded into an instance whose editor is already open with no user IRs.
     EditorRig r;
     r.open();
-    REQUIRE(r.panel->getNumListedIRs() == 0);
+    r.requireListMatches();
 
     r.h.proc.setStateInformation(saved.getData(), static_cast<int>(saved.getSize()));
     r.frame();
@@ -190,7 +205,7 @@ TEST_CASE("IR loader editor: a state restore rebuilds the list and selection (#4
     r.requireListMatches();
     CHECK(r.panel->getSelectedIR() == 1);
 
-    // And back to a session without IRs: the list empties.
+    // And back to a session without user IRs: only the factory ones stay.
     r.h.proc.setStateInformation(empty.getData(), static_cast<int>(empty.getSize()));
     r.frame();
     r.requireListMatches();
@@ -212,4 +227,65 @@ TEST_CASE("IR loader editor: loading a file appends one entry, which the timer k
     r.frame();   // no rebuild, no duplicate
     r.requireListMatches();
     CHECK(r.panel->getSelectedIR() == 2);
+}
+
+TEST_CASE("IR loader editor: the arrows play the factory IRs, then the user's",
+          "[gui][ir][processor][factory]")
+{
+    juce::TemporaryFile f1(".wav");
+    EditorRig r;
+    REQUIRE(r.h.proc.loadUserIR(sr::test::writeWav(f1, clickIR(), 48000.0)));
+    r.open();
+    const auto playing = [&r] {
+        return static_cast<int>(
+            r.h.proc.apvts.getRawParameterValue(sr::Params::IDs::IR_INDEX)->load());
+    };
+    r.h.proc.selectBuiltInCab();
+    r.frame();
+
+    for (const int expected : { 27, 28, 29, 30, 31, 32, 1, 0 })
+    {
+        r.panel->stepIR(+1);
+        CHECK(playing() == expected);
+        CHECK(r.panel->getSelectedIR() == expected);
+        // The convolution follows at once: on for an IR, off for the built-in cab.
+        CHECK((r.h.proc.getTailLengthSeconds() > 0.0) == (expected != 0));
+    }
+}
+
+TEST_CASE("IR loader editor: a project with 28 user IRs lists only the factory IRs left",
+          "[gui][ir][processor][state][factory]")
+{
+    std::vector<sr::UserIREntry> irs(28);
+    for (size_t i = 0; i < irs.size(); ++i)
+    {
+        auto& e = irs[i];
+        e.name = "old " + juce::String(static_cast<int>(i) + 1);
+        e.sampleRate = 48000.0;
+        e.numChannels = 1;
+        e.numSamples = 16;
+        e.audioData.setSize(1, 16);
+        e.audioData.clear();
+        e.audioData.setSample(0, 0, 1.0f);
+    }
+    EditorRig r;
+    juce::MemoryBlock saved;
+    r.h.proc.getStateInformation(saved);
+    auto state = juce::ValueTree::fromXml(*juce::AudioProcessor::getXmlFromBinary(
+        saved.getData(), static_cast<int>(saved.getSize())));
+    state.addChild(sr::userIRsToValueTree(irs), -1, nullptr);
+    saved.reset();
+    juce::AudioProcessor::copyXmlToBinary(*state.createXml(), saved);
+    r.h.proc.setStateInformation(saved.getData(), static_cast<int>(saved.getSize()));
+
+    r.open();
+    REQUIRE(r.h.proc.getNumUserIRs() == 28);
+    REQUIRE(r.panel->getNumListedIRs() == 32);   // 4 factory + 28
+    r.requireListMatches();
+    CHECK(r.panel->getNameForIRIndex(28) == "old 28");
+
+    // Past the cap for new loads: refused, and the list stays.
+    juce::TemporaryFile f(".wav");
+    CHECK_FALSE(r.h.proc.loadUserIR(sr::test::writeWav(f, clickIR(), 48000.0)));
+    CHECK(r.h.proc.getNumUserIRs() == 28);
 }

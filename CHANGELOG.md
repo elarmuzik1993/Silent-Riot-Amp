@@ -16,6 +16,14 @@ pull requests.
   Standalone and **AU** (for Logic Pro and GarageBand). It sounds the same as on Windows and
   Linux. The builds are not notarized by Apple, so macOS blocks them until you clear the
   download flag: see Install in the README. [#69]
+- **Six bundled cabinet IRs**: Jester's Emerald Pack (CC0), a real Marshall 1960AX 4x12 with
+  Greenbacks. Pick them in the IR LOADER, between the built-in cab and your own IRs. The amp still
+  opens on the built-in cab, and saved projects and automation play the same IRs as before.
+
+### Changed
+
+- A project takes up to 26 IRs of your own instead of 32, because the bundled ones use IR
+  Selection 27 to 32. A project already saved with more keeps them all.
 
 ### Fixed
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Boris Miscenco
 #include "PluginEditor.h"
+#include "dsp/cabinet/FactoryIRs.h"
 #include "gui/ColourPalette.h"
 #include "gui/FontData.h"
 #include "StandaloneDevice.h"
@@ -200,7 +201,7 @@ SilentRiotEditor::SilentRiotEditor(SilentRiotProcessor& p)
         if (irIdx == 0)
             proc.selectBuiltInCab();
         else
-            proc.selectUserIR(irIdx - 1);  // convert 1-based to 0-based
+            proc.selectIR(irIdx);
         syncIRPanel();   // the hint text, and records the index as shown
     };
 
@@ -224,9 +225,8 @@ SilentRiotEditor::SilentRiotEditor(SilentRiotProcessor& p)
         if (before == shownIRListVersion && proc.getUserIRListVersion() == before + 1
             && proc.copyUserIR(newIdx - 1, ir))
         {
-            irLoaderPanel.addUserIR(ir.name, ir.numSamples, ir.sampleRate,
-                                    newIdx, ir.audioData);
-            shownIRNames.push_back(ir.name);
+            irLoaderPanel.addIR(ir.name, ir.numSamples, ir.sampleRate,
+                                newIdx, ir.audioData);
             shownIRListVersion = before + 1;
         }
         syncIRPanel();
@@ -672,14 +672,17 @@ void SilentRiotEditor::syncIRPanel()
         std::vector<SilentRiotProcessor::UserIREntry> irs;
         shownIRListVersion = proc.copyUserIRs(irs);
         irLoaderPanel.clearIRList();
-        shownIRNames.clear();
-        for (size_t i = 0; i < irs.size(); ++i)
-        {
-            const auto& ir = irs[i];
-            irLoaderPanel.addUserIR(ir.name, ir.numSamples, ir.sampleRate,
-                                    static_cast<int>(i) + 1, ir.audioData);
-            shownIRNames.push_back(ir.name);
-        }
+        const auto add = [this, &irs](int irIndex) {
+            if (const auto* ir = sr::irForIndex(irs, irIndex))
+                irLoaderPanel.addIR(ir->name, ir->numSamples, ir->sampleRate, irIndex, ir->audioData);
+        };
+        // The factory IRs, then the user's. A project from before the factory
+        // IRs can hold a user IR on a factory number: that one is the user's.
+        const int numUser = static_cast<int>(irs.size());
+        for (int i = std::max(sr::FIRST_FACTORY_IR_INDEX, numUser + 1); i <= sr::IR_INDEX_MAX; ++i)
+            add(i);
+        for (int i = 1; i <= numUser; ++i)
+            add(i);
         shownIRIndex = -1;   // clearIRList dropped the selection
     }
 
@@ -689,10 +692,8 @@ void SilentRiotEditor::syncIRPanel()
         return;
     shownIRIndex = irIdx;
     irLoaderPanel.setSelectedIR(irIdx);
-    if (irIdx >= 1 && irIdx <= static_cast<int>(shownIRNames.size()))
-        irSectionBar.setHintText(shownIRNames[static_cast<size_t>(irIdx - 1)]);
-    else
-        irSectionBar.setHintText("IIR Mode");
+    const auto name = irLoaderPanel.getNameForIRIndex(irIdx);
+    irSectionBar.setHintText(name.isNotEmpty() ? name : juce::String("IIR Mode"));
 }
 
 void SilentRiotEditor::timerCallback()

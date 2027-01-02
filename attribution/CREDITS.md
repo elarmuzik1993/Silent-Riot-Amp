@@ -147,6 +147,12 @@ attribution required, but not redistributable on their own as stock photos. They
 covered by the GPL; they are embedded in the plugin as artwork. The renders in the plugin
 paint over them (tint, wear, glow).
 
+### Cabinet impulse responses
+
+The six IRs in `resources/ir/emerald/`, embedded in the plugin, are **Jester's Emerald Pack** by
+Jester Dyne Productions (Bastian Karschewski), released under CC0 1.0. No attribution is
+required; thank you, Jester. Provenance and checksums: `resources/ir/emerald/LICENCE.md`.
+
 ### Test fixtures
 
 `tests/di_sample_82hz.raw` is a guitar DI recording made by the author, and covered by the
