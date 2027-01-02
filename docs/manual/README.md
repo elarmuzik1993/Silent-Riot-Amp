@@ -10,8 +10,8 @@ live tuner sit around it. It runs as a VST3 plugin, an AU plugin (macOS) or a st
 
 > **Status: pre-1.0.** The tone is frozen for this release series, so a sound you
 > save today sounds the same in later 0.x builds unless a tone update says
-> otherwise. The built-in cabinet is a filter model; there are no bundled speaker
-> IRs yet, so load your own for the most realistic cab sound ([Cabinets and IRs](cabinets-and-irs.md)).
+> otherwise. The built-in cabinet is a filter model; for a recorded one, pick
+> one of the six bundled IRs or load your own ([Cabinets and IRs](cabinets-and-irs.md)).
 
 ## Pages
 
@@ -19,7 +19,7 @@ live tuner sit around it. It runs as a VST3 plugin, an AU plugin (macOS) or a st
 |---|---|
 | [Controls](controls.md) | GAIN, SHAPE, VOLUME, 7W, CAB, PWR, oversampling, meters |
 | [Effects](effects.md) | Gate, width and input/output trims (beside the meters), BOOST, DELAY, REVERB |
-| [Cabinets and IRs](cabinets-and-irs.md) | The built-in cab, loading impulse responses, their limits |
+| [Cabinets and IRs](cabinets-and-irs.md) | The built-in cab, the bundled IRs, loading your own, their limits |
 | [Presets and settings](presets-and-settings.md) | The default settings, the settings panel, what is saved with a project |
 | [Tuner](tuner.md) | The always-on tuner and its mute |
 

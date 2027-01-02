@@ -124,7 +124,7 @@ On Windows the Visual Studio generator puts it at
 | `params` | Every parameter re-randomised each block, with NaN/Inf injected past the parameter objects |
 | `hostile` | NaN, Inf, 1e30, denormals, full-scale square and Nyquist input, then whether the amp recovers |
 | `modes` | Power, tuner mute, CAB, 7W, oversample, host bypass and `reset()` churn |
-| `ir` | IR loading and IR_INDEX automation, including indices past the list |
+| `ir` | IR loading and IR_INDEX automation, including a factory IR and indices past the list |
 | `threads` | State save/restore and IR loads on the message thread during playback |
 | `hostsave` | State saves on a host thread (an autosave) while the message thread loads and selects IRs during playback |
 | `recover` | Whether one non-finite input sample permanently silences the amp |

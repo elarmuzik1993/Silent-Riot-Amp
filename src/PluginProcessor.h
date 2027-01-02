@@ -116,7 +116,9 @@ public:
     // Returns false if the file can't be read or the list is already at
     // sr::MAX_USER_IRS — callers must not assume a new entry was appended.
     bool loadUserIR(const juce::File& file);
-    void selectUserIR(int userIndex);  // 0-based index into userIRs
+    // Plays the user or factory IR on IR_INDEX `irIndex` (sr::irForIndex); does
+    // nothing when there is none on that number.
+    void selectIR(int irIndex);
     void selectBuiltInCab();           // IR_INDEX 0: the IIR cab, convolution off
     // Both read under irStateLock: a host may restore state, replacing the
     // list, from its own thread at any time. So a count can be stale by the
@@ -283,7 +285,7 @@ private:
     // prepares off the message thread would otherwise race it: a tick could
     // index a userIRs being reassigned, or queue a load beside
     // installIRNow(). Held by the timer's IR branch, setStateInformation's
-    // restore, prepareToPlay and the GUI's loadUserIR/selectUserIR/
+    // restore, prepareToPlay and the GUI's loadUserIR/selectIR/
     // selectBuiltInCab. NEVER on the audio thread (RT-3): processBlock only
     // reads useIR and the try-lock bufferTransfer. Recursive, so the GUI
     // paths may call applyIRIndexParam() under it.

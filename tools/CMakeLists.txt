@@ -29,6 +29,7 @@ target_sources(sr_render PRIVATE
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/SpeakerCoupling.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/CabinetSim.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/UserIRState.cpp
+    ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/FactoryIRs.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/effects/Delay.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/effects/Reverb.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/analysis/PitchDetector.cpp
@@ -140,6 +141,7 @@ target_sources(sr_editor_snapshot PRIVATE
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/SpeakerCoupling.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/CabinetSim.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/UserIRState.cpp
+    ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/FactoryIRs.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/effects/Delay.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/effects/Reverb.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/analysis/PitchDetector.cpp

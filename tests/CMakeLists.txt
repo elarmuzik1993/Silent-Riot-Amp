@@ -71,11 +71,13 @@ catch_discover_tests(SilentRiotTests)
 add_executable(SilentRiotJuceTests
     cabinet_ir_tests.cpp
     user_ir_state_tests.cpp
+    factory_ir_tests.cpp
     oversample_switcher_tests.cpp
     effects_delay_reverb_tests.cpp
 
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/CabinetSim.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/UserIRState.cpp
+    ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/FactoryIRs.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/cabinet/SpeakerCoupling.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/filters/FilterBank.cpp
     ${CMAKE_SOURCE_DIR}/src/dsp/OversampleSwitcher.cpp
@@ -85,6 +87,7 @@ add_executable(SilentRiotJuceTests
 
 target_link_libraries(SilentRiotJuceTests PRIVATE
     Catch2::Catch2WithMain
+    SilentRiotData                       # the factory IRs (BinaryData)
     juce::juce_dsp
     juce::juce_audio_formats
     juce::juce_audio_basics

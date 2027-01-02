@@ -174,7 +174,6 @@ struct CabinetSim
 {
     bool              enabled = true;
     std::atomic<bool> useIR { false };   // atomic: written on message thread, read on audio thread
-    int               currentIRIndex = 0;
 
     void setEnabled(bool e) { enabled = e; }
 
@@ -186,8 +185,7 @@ struct CabinetSim
     void processBlock(juce::dsp::AudioBlock<float>& block);
 
     // Called from message thread only
-    void setIRIndex(int newIndex);
-    void loadStockIR(int stockIndex);
+    void disableIR();   // back to the built-in cab
     void loadIRFromFile(const juce::File& file);
     void loadIRFromBuffer(juce::AudioBuffer<float>&& buffer, double sampleRate);
 

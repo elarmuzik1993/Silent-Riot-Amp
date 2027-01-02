@@ -916,7 +916,7 @@ void scenarioIR(double secs)
         int n = 0;
         for (long long done = 0; done < total; done += 128, ++n)
         {
-            a.set(P::IR_INDEX, static_cast<float>(n % 6));   // 0..3 real, 4..5 past the list
+            a.set(P::IR_INDEX, static_cast<float>(n % 7 == 6 ? 27 : n % 7));   // 0..3 real, 4..5 past the list, a factory IR
             a.block(128, std::ref(g), row);
         }
     }));
@@ -1008,7 +1008,7 @@ void scenarioThreads(double secs)
                         break;
                 default:
                     if (a.proc.getNumUserIRs() > 0)
-                        a.proc.selectUserIR(static_cast<int>(
+                        a.proc.selectIR(1 + static_cast<int>(
                             rng() % static_cast<unsigned>(a.proc.getNumUserIRs())));
                     else
                         a.proc.selectBuiltInCab();
@@ -1094,7 +1094,7 @@ void scenarioHostSave(double secs)
             if (rng() % 2 == 0 && ir.existsAsFile() && a.proc.getNumUserIRs() < 16)
                 a.proc.loadUserIR(ir);
             else if (a.proc.getNumUserIRs() > 0)
-                a.proc.selectUserIR(static_cast<int>(
+                a.proc.selectIR(1 + static_cast<int>(
                     rng() % static_cast<unsigned>(a.proc.getNumUserIRs())));
             else
                 a.proc.selectBuiltInCab();

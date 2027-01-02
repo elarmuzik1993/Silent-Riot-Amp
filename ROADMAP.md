@@ -34,8 +34,8 @@ in order:
 1. **Feel under the fingers** — dynamics, sag, pick response. This engine already models
    the physics (PSU droop, cathode sag, grid conduction, LTP). The job is to _finalize
    and prove_ it, not build it.
-2. **Cabs that sound like real speakers** — currently the single biggest gap (all stock
-   IRs are synthetic placeholders).
+2. **Cabs that sound like real speakers** — six real IRs of one 4x12
+   ship (Phase B); the amp still opens on the filter cab.
 3. **Trust to install it** — easy installers, clear releases, presets that sell the sound
    in 10 seconds, and an obvious way to support the project.
 
@@ -91,10 +91,10 @@ test guards the rendered output; you can A/B against your reference and sign off
 
 ## Phase B — Real cabinets _(the other half of the tone)_
 
-All 8 stock IRs are synthetic placeholders (`IRLibrary.h::generateSyntheticIR`). For a
+Six real IRs ship: Jester's Emerald Pack (`docs/plans/2027-01-02-emerald-ir-pack.md`). For a
 boutique amp sim the cab is half the sound — this is the highest-impact _product_ gap.
 
-- [ ] **[H] Source real cabinet IRs.** Two paths — pick one:
+- [x] **[H] Source real cabinet IRs.** Two paths — pick one _(done: a CC0 pack)_:
   - **License** an IR pack with redistribution rights (fastest; verify the license
     explicitly permits bundling in a GPLv3 project's public repo and releases —
     CC0 / CC-BY packs are the safe fit).
@@ -102,10 +102,9 @@ boutique amp sim the cab is half the sound — this is the highest-impact _produ
     differentiator and avoids licensing ambiguity. On-brand for the boutique bet.
   - Curate **quality over quantity** — ~6–10 great cab/mic/position combos beats 100
     mediocre ones, and matches the depth-over-breadth strategy.
-- [ ] **[H] Wire the stock-IR browser** (ROADMAP P2, deferred). Today the loader is
-  user-IR-only; the stock table isn't reachable from `IR_INDEX` and the category tabs
-  (ALL/STOCK/USER, UI spec §5.7) aren't built. Make the bundled cabs browsable and set a
-  real cab as the factory default.
+- [ ] **[H] Wire the stock-IR browser** (ROADMAP P2, deferred). The
+  bundled cabs are browsable; still open: the category tabs (ALL/STOCK/USER, UI spec §5.7)
+  and a real cab as the factory default (owner's call: the tone is frozen on the built-in cab).
 - [ ] **[M] IR UX polish** — level-match IRs so switching doesn't jump in loudness; show
   mic/position labels; keep the waveform display.
 - [ ] **[M] Re-validate the IR path** under the Phase-A aliasing fix with the real IRs

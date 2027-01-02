@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Boris Miscenco
 #include "CabinetSim.h"
-#include "IRLibrary.h"
 #include "IRLevel.h"
 
 namespace sr {
@@ -144,50 +143,15 @@ void CabinetSim::publishQueuedIR(double sessionRate)
                           : 0);
 }
 
-void CabinetSim::setIRIndex(int newIndex)
+void CabinetSim::disableIR()
 {
-    // Called from message thread only.
-    // No allocation or lock acquisition happens on the audio thread.
-    currentIRIndex = newIndex;
-
-    if (newIndex <= 0)
-    {
-        // IIR mode — disable convolution path.
-        // Don't call convolution.reset() here; the convolution just sits idle
-        // when useIR is false. This avoids touching convolution state that could
-        // race with the audio thread's convolution.process() call.
-        useIR.store(false);
-        currentIRLengthSamples = 0;
-        irNativeSampleRate = 0.0;
-        return;
-    }
-
-    if (newIndex <= NUM_STOCK_IRS)
-    {
-        loadStockIR(newIndex - 1); // stock indices are 0-based internally
-        // Set useIR after the IR is pushed to bufferTransfer, so the audio thread
-        // doesn't route through convolution before the IR is available.
-        useIR.store(true);
-    }
-    // Indices > NUM_STOCK_IRS are user slots — useIR stays false until
-    // loadIRFromFile() is called and actually loads an IR.
-}
-
-void CabinetSim::loadStockIR(int stockIndex)
-{
-    // Called from message thread (via setIRIndex) or from prepare().
-    // Heap allocation here is safe — never called from processBlock.
-    jassert(stockIndex >= 0 && stockIndex < NUM_STOCK_IRS);
-
-    const auto& desc = getStockIRDescriptor(stockIndex);
-    auto irBuffer = generateSyntheticIR(stockIndex, desc);
-    currentIRLengthSamples = irBuffer.getNumSamples();
-    irNativeSampleRate = static_cast<double>(desc.sampleRate);
-    matchBuiltInCabLevel(irBuffer, irNativeSampleRate);
-    noteQueuedIR(irBuffer, irNativeSampleRate);
-
-    bufferTransfer.set(BufferWithSampleRate(std::move(irBuffer),
-                                           static_cast<double>(desc.sampleRate)));
+    // IIR mode — disable the convolution path. Message thread, or prepareToPlay.
+    // Don't call convolution.reset() here; the convolution just sits idle
+    // when useIR is false. This avoids touching convolution state that could
+    // race with the audio thread's convolution.process() call.
+    useIR.store(false);
+    currentIRLengthSamples = 0;
+    irNativeSampleRate = 0.0;
 }
 
 void CabinetSim::loadIRFromFile(const juce::File& file)

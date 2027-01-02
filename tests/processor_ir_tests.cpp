@@ -20,6 +20,7 @@
 #include <catch2/generators/catch_generators.hpp>
 #include "processor_harness.h"
 #include "dsp/cabinet/CabModeSwitcher.h"
+#include "dsp/cabinet/FactoryIRs.h"
 
 #include <algorithm>
 #include <atomic>
@@ -505,9 +506,9 @@ TEST_CASE("Processor: a cab mode set after prepare, before the first block, does
 }
 
 // The IR loader's CAB view steps to the built-in cab as well as to each IR.
-// selectBuiltInCab() applies IR_INDEX 0 itself, as selectUserIR() does for an
+// selectBuiltInCab() applies IR_INDEX 0 itself, as selectIR() does for an
 // IR, so the convolution is off before the next block, not a timer tick later.
-TEST_CASE("Processor: selectBuiltInCab turns the IR off, selectUserIR brings it back",
+TEST_CASE("Processor: selectBuiltInCab turns the IR off, selectIR brings it back",
           "[processor][ir]")
 {
     juce::TemporaryFile irFile(".wav");
@@ -523,7 +524,7 @@ TEST_CASE("Processor: selectBuiltInCab turns the IR off, selectUserIR brings it 
     INFO("the IR kept ringing after the built-in cab was selected");
     REQUIRE(tailAfterNote(h) < dB(-100.0));
 
-    h.proc.selectUserIR(0);
+    h.proc.selectIR(1);
     REQUIRE(irIndex(h) == 1);
     for (int i = 0; i < 60; ++i)   // JUCE builds the engine on its own thread
     {
@@ -602,4 +603,95 @@ TEST_CASE("Processor: automating IR_INDEX swaps the cab via the message-thread t
     INFO("IR_INDEX past the list: a stale IR kept playing (review S2)");
     CHECK(lengthPast <= 0.0);
     CHECK(tailPast < dB(-100.0));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Factory IRs: IR_INDEX 27-32, with nothing of theirs in the saved state
+// ═══════════════════════════════════════════════════════════════
+
+TEST_CASE("Processor: IR_INDEX keeps its 0-32 range, so old automation means the same",
+          "[processor][ir][state][factory]")
+{
+    ProcessorHarness h;
+    auto* p = dynamic_cast<juce::AudioParameterInt*>(h.proc.apvts.getParameter(IDs::IR_INDEX));
+    REQUIRE(p != nullptr);
+    CHECK(p->getRange().getStart() == 0);
+    CHECK(p->getRange().getEnd() == 32);
+    CHECK(p->get() == 0);   // opens on the built-in cab: the tone is frozen on it
+}
+
+TEST_CASE("Processor: user IRs load up to 26, never onto a factory number",
+          "[processor][ir][factory]")
+{
+    juce::TemporaryFile irFile(".wav");
+    const auto wav = writeWav(irFile, std::vector<float> { 1.0f, 0.5f, 0.25f }, 48000.0);
+    ProcessorHarness h;
+    for (int i = 0; i < 26; ++i)
+        REQUIRE(h.proc.loadUserIR(wav));
+    CHECK(irIndex(h) == 26);
+    CHECK_FALSE(h.proc.loadUserIR(wav));
+    CHECK(h.proc.getNumUserIRs() == 26);
+    CHECK(irIndex(h) == 26);
+}
+
+TEST_CASE("Processor: a saved factory IR plays from the first block, and is not stored",
+          "[processor][ir][state][factory]")
+{
+    juce::MemoryBlock saved;
+    {
+        ProcessorHarness src;
+        src.proc.selectIR(29);
+        REQUIRE(irIndex(src) == 29);
+        src.proc.getStateInformation(saved);
+    }
+    CHECK(saved.getSize() < 20000);   // one IR stored would add over 40 KB
+
+    // Restored before prepare, as a host opens a project, against the same
+    // note through the built-in cab.
+    const auto render = [&saved](bool restore) {
+        ProcessorHarness h;
+        if (restore)
+        {
+            h.proc.setStateInformation(saved.getData(), static_cast<int>(saved.getSize()));
+            h.proc.prepareToPlay(h.sampleRate, h.blockSize);
+            CHECK(irIndex(h) == 29);
+            CHECK(h.proc.getNumUserIRs() == 0);
+            CHECK(h.proc.getTailLengthSeconds() > 0.1);
+        }
+        std::vector<float> out;
+        h.run(0.5, sine(220.0f, 0.25f), ProcessorHarness::Mode::Process, &out);
+        return out;
+    };
+    const auto ir = render(true);
+    const auto builtIn = render(false);
+
+    const auto rms = [](const std::vector<float>& x) {
+        double s = 0.0;
+        for (const float v : x) s += static_cast<double>(v) * v;
+        return std::sqrt(s / static_cast<double>(x.size()));
+    };
+    std::vector<float> diff(ir.size());
+    for (size_t i = 0; i < ir.size(); ++i) diff[i] = ir[i] - builtIn[i];
+    CHECK(rms(ir) > 0.01);
+    CHECK(rms(diff) > 0.1 * rms(builtIn));   // a real cab, not the built-in one
+}
+
+TEST_CASE("Processor: automating IR_INDEX onto a factory number plays it",
+          "[processor][ir][factory]")
+{
+    ProcessorHarness h;
+    double length = 0.0;
+    std::atomic<bool> read { false };
+    h.withMessageLoop([&] {
+        h.setFromAudioThread(IDs::IR_INDEX, 32.0f);
+        for (int i = 0; i < 60; ++i)
+        {
+            h.silence(512.0 / 44100.0);
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        if (juce::MessageManager::callAsync([&] { length = h.proc.getTailLengthSeconds(); read = true; }))
+            while (! read.load())
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    });
+    CHECK(length > 0.1);
 }

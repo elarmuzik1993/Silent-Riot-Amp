@@ -143,16 +143,16 @@ TEST_CASE("A non-IR child stops parsing instead of being skipped", "[cabinet][ir
     REQUIRE(out[0].name == "ok");
 }
 
-TEST_CASE("Entry count is capped at MAX_USER_IRS", "[cabinet][ir][state]")
+TEST_CASE("Restored entry count is capped at IR_INDEX_MAX", "[cabinet][ir][state]")
 {
     std::vector<UserIREntry> in;
-    for (int i = 0; i < MAX_USER_IRS + 5; ++i)
+    for (int i = 0; i < IR_INDEX_MAX + 5; ++i)
         in.push_back(makeEntry("ir_" + juce::String(i), 1, 16));
 
     auto out = userIRsFromValueTree(userIRsToValueTree(in));
 
-    REQUIRE(static_cast<int>(out.size()) == MAX_USER_IRS);
-    REQUIRE(out.back().name == "ir_" + juce::String(MAX_USER_IRS - 1));
+    REQUIRE(static_cast<int>(out.size()) == IR_INDEX_MAX);
+    REQUIRE(out.back().name == "ir_" + juce::String(IR_INDEX_MAX - 1));
 }
 
 // ═══════════════════════════════════════════════════════════════

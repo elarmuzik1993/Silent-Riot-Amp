@@ -13,98 +13,47 @@
 #include <thread>
 #include <vector>
 
-#include "dsp/cabinet/IRLibrary.h"
+#include "dsp/cabinet/FactoryIRs.h"
 #include "dsp/cabinet/CabinetSim.h"
 #include "dsp/cabinet/IRLevel.h"
 
 using namespace sr;
 
-// ═══════════════════════════════════════════════════════════════
-// Stock IR Registry
-// ═══════════════════════════════════════════════════════════════
+namespace {
 
-TEST_CASE("Stock IR registry has 8 entries", "[cabinet][ir]")
+// Loads factory IR `i` (0-based) as the processor does: from a copy.
+void loadFactoryIR(CabinetSim& cab, int i)
 {
-    REQUIRE(NUM_STOCK_IRS == 8);
-
-    for (int i = 0; i < NUM_STOCK_IRS; ++i)
-    {
-        const auto& desc = getStockIRDescriptor(i);
-        REQUIRE(desc.id != nullptr);
-        REQUIRE(desc.displayName != nullptr);
-        REQUIRE(desc.mic != nullptr);
-        REQUIRE(desc.samples > 0);
-        REQUIRE(desc.sampleRate > 0);
-    }
+    const auto& ir = factoryIRs()[static_cast<size_t>(i)];
+    juce::AudioBuffer<float> copy(ir.audioData);
+    cab.loadIRFromBuffer(std::move(copy), ir.sampleRate);
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Synthetic IR Generator
-// ═══════════════════════════════════════════════════════════════
-
-TEST_CASE("Synthetic IR has correct length and non-zero content", "[cabinet][ir]")
-{
-    for (int i = 0; i < NUM_STOCK_IRS; ++i)
-    {
-        const auto& desc = getStockIRDescriptor(i);
-        auto buffer = generateSyntheticIR(i, desc);
-
-        REQUIRE(buffer.getNumChannels() == 1);
-        REQUIRE(buffer.getNumSamples() == desc.samples);
-
-        // Check that IR is not silent
-        float peak = 0.0f;
-        const auto* data = buffer.getReadPointer(0);
-        for (int s = 0; s < buffer.getNumSamples(); ++s)
-            peak = std::max(peak, std::abs(data[s]));
-
-        REQUIRE(peak > 0.0f);
-    }
-}
-
-TEST_CASE("Each stock IR has unique synthesis parameters", "[cabinet][ir]")
-{
-    // Verify that all 8 synthetic IRs produce different waveforms
-    std::vector<float> firstSamples;
-    for (int i = 0; i < NUM_STOCK_IRS; ++i)
-    {
-        const auto& desc = getStockIRDescriptor(i);
-        auto buffer = generateSyntheticIR(i, desc);
-        // Sample at index 5 (past the impulse) captures resonance character
-        firstSamples.push_back(buffer.getReadPointer(0)[5]);
-    }
-    // All 8 values should be unique (no duplicate synthesis params)
-    for (int i = 0; i < NUM_STOCK_IRS; ++i)
-        for (int j = i + 1; j < NUM_STOCK_IRS; ++j)
-            REQUIRE(firstSamples[i] != firstSamples[j]);
-}
+} // namespace
 
 // ═══════════════════════════════════════════════════════════════
 // Mode Switching
 // ═══════════════════════════════════════════════════════════════
 
-TEST_CASE("IR index 0 = IIR mode", "[cabinet][ir]")
+TEST_CASE("disableIR = IIR mode", "[cabinet][ir]")
 {
     CabinetSim cab;
     cab.prepare(48000.0, 512, 1);
 
-    cab.setIRIndex(0);
+    cab.disableIR();
     REQUIRE(cab.useIR.load() == false);
-    REQUIRE(cab.currentIRIndex == 0);
 }
 
-TEST_CASE("IR index > 0 = IR mode", "[cabinet][ir]")
+TEST_CASE("A loaded IR = IR mode", "[cabinet][ir]")
 {
     CabinetSim cab;
     cab.prepare(48000.0, 512, 1);
 
-    cab.setIRIndex(1);
+    loadFactoryIR(cab, 0);
     REQUIRE(cab.useIR.load() == true);
-    REQUIRE(cab.currentIRIndex == 1);
 
-    cab.setIRIndex(5);
+    loadFactoryIR(cab, 4);
     REQUIRE(cab.useIR.load() == true);
-    REQUIRE(cab.currentIRIndex == 5);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -115,7 +64,7 @@ TEST_CASE("processBlock with IR doesn't crash", "[cabinet][ir]")
 {
     CabinetSim cab;
     cab.prepare(48000.0, 512, 1);
-    cab.setIRIndex(1); // Load stock IR 1
+    loadFactoryIR(cab, 0);
 
     // Create a test buffer with some signal
     juce::AudioBuffer<float> buffer(1, 512);
@@ -135,11 +84,11 @@ TEST_CASE("processBlock with IR doesn't crash", "[cabinet][ir]")
         REQUIRE(std::isfinite(out[i]));
 }
 
-TEST_CASE("processBlock with stereo IR doesn't crash", "[cabinet][ir]")
+TEST_CASE("processBlock with an IR on a stereo bus doesn't crash", "[cabinet][ir]")
 {
     CabinetSim cab;
     cab.prepare(48000.0, 512, 2);
-    cab.setIRIndex(3);
+    loadFactoryIR(cab, 2);
 
     juce::AudioBuffer<float> buffer(2, 512);
     buffer.clear();
@@ -162,7 +111,7 @@ TEST_CASE("Reset doesn't crash", "[cabinet][ir]")
 {
     CabinetSim cab;
     cab.prepare(48000.0, 512, 1);
-    cab.setIRIndex(2);
+    loadFactoryIR(cab, 1);
 
     REQUIRE_NOTHROW(cab.reset());
 
@@ -183,7 +132,7 @@ TEST_CASE("Switch IR -> IIR -> IR", "[cabinet][ir]")
     cab.prepare(48000.0, 512, 1);
 
     // Start in IR mode
-    cab.setIRIndex(4);
+    loadFactoryIR(cab, 3);
     REQUIRE(cab.useIR.load() == true);
 
     // Process a block in IR mode
@@ -193,13 +142,12 @@ TEST_CASE("Switch IR -> IIR -> IR", "[cabinet][ir]")
     REQUIRE_NOTHROW(cab.processBlock(block));
 
     // Switch to IIR mode
-    cab.setIRIndex(0);
+    cab.disableIR();
     REQUIRE(cab.useIR.load() == false);
 
     // Switch back to IR mode (different IR)
-    cab.setIRIndex(7);
+    loadFactoryIR(cab, 5);
     REQUIRE(cab.useIR.load() == true);
-    REQUIRE(cab.currentIRIndex == 7);
 
     // Process another block — should not crash
     buffer.clear();
@@ -588,7 +536,7 @@ TEST_CASE("IRs that can't be level-matched or trimmed silence IR mode (why loads
     }
 }
 
-TEST_CASE("User IR -> stock IR transition", "[cabinet][ir]")
+TEST_CASE("User IR -> factory IR transition", "[cabinet][ir]")
 {
     // Create temp WAV
     auto tempFile = juce::File::getSpecialLocation(
@@ -612,13 +560,12 @@ TEST_CASE("User IR -> stock IR transition", "[cabinet][ir]")
     cab.loadIRFromFile(tempFile);
     REQUIRE(cab.useIR.load() == true);
 
-    // Switch to stock IR
-    cab.setIRIndex(3);
+    // Switch to a factory IR
+    loadFactoryIR(cab, 2);
     REQUIRE(cab.useIR.load() == true);
-    REQUIRE(cab.currentIRIndex == 3);
 
     // Switch to IIR
-    cab.setIRIndex(0);
+    cab.disableIR();
     REQUIRE(cab.useIR.load() == false);
 
     // Process — no crash
@@ -637,10 +584,10 @@ TEST_CASE("IR tail length is positive when IR active", "[cabinet][ir]")
 
     REQUIRE(cab.getIRTailSeconds() == 0.0);
 
-    cab.setIRIndex(1);
+    loadFactoryIR(cab, 0);
     REQUIRE(cab.getIRTailSeconds() > 0.0);
 
-    cab.setIRIndex(0);
+    cab.disableIR();
     REQUIRE(cab.getIRTailSeconds() == 0.0);
 }
 

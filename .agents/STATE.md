@@ -1,12 +1,12 @@
 # State
 
-_Updated 2027-01-01 (macOS: VST3, AU and Standalone, #69)_
+_Updated 2027-01-02 (bundled Emerald IRs)_
 
 ## Now
 - Silent Riot (JUCE 7), GPL-3.0-or-later, free, public on GitHub. Released: `v0.4.0`, Linux .tar.gz and
   Windows .zip (+ .sha256), body = CHANGELOG `[0.4.0]`. `tone-v1` = e56ab9f.
 - In `main`, not released (CHANGELOG `[Unreleased]`): macOS VST3, AU and Standalone; IR LOADER panel sync
-  (#43); footer OS readout. `CMakeLists.txt` still says 0.4.0.
+  (#43); footer OS readout; six bundled IRs (`docs/plans/2027-01-02-emerald-ir-pack.md`). `CMakeLists.txt` still says 0.4.0.
 - macOS package: `scripts/package_macos.sh`, run by `release.yml` and CI `build-macos` (+ auval). Ad-hoc signed.
 - Tone frozen at `tone-v1` (`docs/dev/tone-lock.md`); the lock also passes on Apple Silicon.
 - CI gates and what each covers: `docs/dev/testing.md`, `.github/workflows/build.yml`. `ubuntu-latest` is

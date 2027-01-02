@@ -114,7 +114,8 @@ target_sources(SilentRiot
         src/dsp/cabinet/OTSaturation.h
         src/dsp/cabinet/CabinetSim.h
         src/dsp/cabinet/CabinetSim.cpp
-        src/dsp/cabinet/IRLibrary.h
+        src/dsp/cabinet/FactoryIRs.h
+        src/dsp/cabinet/FactoryIRs.cpp
         src/dsp/cabinet/UserIRState.h
         src/dsp/cabinet/UserIRState.cpp
 
@@ -184,6 +185,12 @@ juce_add_binary_data(SilentRiotData
         resources/fonts/Oxanium-Bold.ttf
         resources/textures/brick-wall.jpg
         resources/textures/faceplate-steel.jpg
+        resources/ir/emerald/01_nacho_guacamole_48k.wav
+        resources/ir/emerald/02_pickle_punisher_48k.wav
+        resources/ir/emerald/03_wasabi_warrior_48k.wav
+        resources/ir/emerald/04_pesto_paladin_48k.wav
+        resources/ir/emerald/05_don_spinacio_48k.wav
+        resources/ir/emerald/06_kill_dill_48k.wav
 )
 
 # ── Compile definitions ─────────────────────────

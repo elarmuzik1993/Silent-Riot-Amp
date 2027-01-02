@@ -12,8 +12,6 @@ you dig in, and gets its feel from the circuit rather than from a fixed curve.
 > **Status: pre-1.0.**
 > - The tone is frozen for this release series (`tone-v1`); a later voicing would ship
 >   as a clearly marked tone update, never silently.
-> - There are no bundled speaker IRs yet. Use the built-in filter cabinet, or load your
->   own impulse responses.
 > - Windows, Linux and macOS (11 or later, Apple Silicon and Intel). AU is macOS only.
 > - Builds are not code-signed yet, so Windows may show a SmartScreen warning the first
 >   time, and macOS blocks the download until you [clear it](#macos). Known issues are listed in the [CHANGELOG](CHANGELOG.md).
@@ -27,7 +25,8 @@ you dig in, and gets its feel from the circuit rather than from a fixed curve.
   sweeps from warm and mid-forward to scooped. VOLUME drives the power stage, so it
   changes the feel as well as the level.
 - **15W / 7W** power modes.
-- **Cabinet:** a built-in filter cab, or your own WAV impulse responses, level-matched
+- **Cabinet:** a built-in filter cab, six bundled impulse responses of a real 4x12
+  (Jester's Emerald Pack), or your own WAV impulse responses, level-matched
   so switching between them doesn't jump in loudness.
 - **Effects:** noise gate, stereo width, input/output trims, boost, tempo-syncable
   delay and spring reverb.
