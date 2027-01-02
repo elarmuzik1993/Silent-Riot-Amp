@@ -17,8 +17,14 @@ pull requests.
   Linux. The builds are not notarized by Apple, so macOS blocks them until you clear the
   download flag: see Install in the README. [#69]
 
+### Changed
+
+- New look in the Monolit Beatz colours: brand red instead of orange, neutral greys, and the
+  Monolit Beatz logo in the header and in Settings. The layout and the sound are unchanged.
+
 ### Fixed
 
+- In the light theme, lit switches and lamps now use the theme's own accent colour.
 - The IR LOADER panel now follows host automation of the IR selection and a loaded session or
   state: its list, highlight and the IR bar's name update within a frame instead of showing the
   old IR until the editor reopens. [#43]

@@ -34,7 +34,7 @@ SilentRiotLookAndFeel::SilentRiotLookAndFeel()
     setColour(juce::PopupMenu::backgroundColourId,            Colours::panel);
     setColour(juce::PopupMenu::textColourId,                  Colours::text);
     setColour(juce::PopupMenu::highlightedBackgroundColourId, Colours::accent);
-    setColour(juce::PopupMenu::highlightedTextColourId,       Colours::white);
+    setColour(juce::PopupMenu::highlightedTextColourId,       Colours::onAccent);
 
     // Label
     setColour(juce::Label::textColourId, Colours::text);

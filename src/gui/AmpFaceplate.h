@@ -13,7 +13,7 @@ namespace sr {
 // Ceiling on the bead's alpha over a dark panel (the halo branch). The three
 // halo strokes stack on the piping line, so the brightest pixel there carries
 // 1 - (1 - a)(1 - 0.4a)(1 - 0.15a) = 0.48 at this ceiling. That keeps
-// Colours::text above 4.5:1 against the lit bead at full drive and full orange
+// Colours::text above 4.5:1 against the lit bead at full drive, at any heat
 // (tests/glow_colour_tests.cpp does the arithmetic), so a hardware-realism
 // glow never outshines the value readouts. Raising it fails that test.
 inline constexpr float kGlowAlphaMaxHalo = 0.36f;
@@ -21,8 +21,8 @@ inline constexpr float kGlowAlphaMaxHalo = 0.36f;
 // Ceiling over a light panel (the tinted-bead branch). There is no halo to
 // stack, and a bloom on white reads as a smudge, so the bead itself colours up
 // and runs more opaque than the halo; capped where Colours::text still clears
-// 4.5:1 against the reddest bead composited on white.
-inline constexpr float kGlowAlphaMaxBead = 0.6f;
+// 4.5:1 against the lit bead composited on white.
+inline constexpr float kGlowAlphaMaxBead = 0.5f;
 
 // The dark-theme halo: strokes along the piping, widest and faintest last.
 struct GlowStroke { float width, alphaScale; };
@@ -38,7 +38,7 @@ bool glowUsesHalo();
 
 // The bead's colour for an output `level` and a compression `heat`, both 0..1
 // (clamped; non-finite reads as 0). Pure: reads only the Colours palette.
-// Hue runs Colours::accent (clean) to Colours::red (hard-driven) with heat,
+// Hue runs Colours::accent (clean) to Colours::glowHot (hard-driven) with heat,
 // interpolated in HSB; alpha rises linearly with level from 0 (fully
 // transparent at every heat) to kGlowAlphaMaxHalo or kGlowAlphaMaxBead,
 // depending on glowUsesHalo().

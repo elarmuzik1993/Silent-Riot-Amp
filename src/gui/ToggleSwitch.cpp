@@ -12,7 +12,7 @@
 namespace sr {
 
 ToggleSwitch::ToggleSwitch(const juce::String& l, juce::Colour color)
-    : label(l), activeColor(color)
+    : label(l), fixedColour(color)
 {
     button.setClickingTogglesState(true);
     button.onStateChange = [this] { startTimerHz(60); };
@@ -20,6 +20,11 @@ ToggleSwitch::ToggleSwitch(const juce::String& l, juce::Colour color)
 
     setWantsKeyboardFocus(true);
     setTitle(l);
+}
+
+juce::Colour ToggleSwitch::litColour() const
+{
+    return fixedColour.isTransparent() ? Colours::accent : fixedColour;
 }
 
 void ToggleSwitch::toggle()
@@ -131,7 +136,7 @@ void ToggleSwitch::paintJewel(juce::Graphics& g, juce::Rectangle<float> bounds)
                    juce::Justification::centredRight, false);
     }
 
-    AmpFaceplate::paintLamp(g, c, kJewelR, activeColor, thumbPos, kJewelGlowR / kJewelR);
+    AmpFaceplate::paintLamp(g, c, kJewelR, litColour(), thumbPos, kJewelGlowR / kJewelR);
 
     if (hasKeyboardFocus(false))
     {
@@ -188,9 +193,9 @@ void ToggleSwitch::paintSwitch(juce::Graphics& g, juce::Rectangle<float> bounds)
     g.fillEllipse(circle(cx + 0.8f, cy + 1.6f, 9.6f));
     if (pos > 0.0f)
     {
-        g.setGradientFill(radial(cx, cy, 11.0f, { { 0.0f, activeColor.withAlpha(0.2f * pos) },
-                                                  { 0.65f, activeColor.withAlpha(0.08f * pos) },
-                                                  { 1.0f, activeColor.withAlpha(0.0f) } }));
+        g.setGradientFill(radial(cx, cy, 11.0f, { { 0.0f, litColour().withAlpha(0.2f * pos) },
+                                                  { 0.65f, litColour().withAlpha(0.08f * pos) },
+                                                  { 1.0f, litColour().withAlpha(0.0f) } }));
         g.fillEllipse(circle(cx, cy, 11.0f));
     }
 
@@ -200,17 +205,17 @@ void ToggleSwitch::paintSwitch(juce::Graphics& g, juce::Rectangle<float> bounds)
     g.setGradientFill(linear(cx - 8.5f, cy - 8.5f, cx + 8.5f, cy + 8.5f,
                              { { 0.0f, rgb(0xFF55575F) }, { 1.0f, rgb(0xFF08080A) } }));
     g.fillEllipse(circle(cx, cy, 8.5f));
-    const juce::Colour off = darken(activeColor, 0.8f);
+    const juce::Colour off = darken(litColour(), 0.8f);
     g.setGradientFill(radial(cx, cy + 1.0f, 7.8f, { { 0.0f, darken(off, 0.4f) }, { 0.7f, off },
                                                     { 1.0f, lighten(off, 0.08f) } }));
     g.fillEllipse(circle(cx, cy, 7.8f));
     if (pos > 0.0f)
     {
         const float a = 0.85f * pos;
-        g.setGradientFill(radial(cx, cy + 1.0f, 7.8f, { { 0.0f, darken(activeColor, 0.3f).withAlpha(a) },
-                                                        { 0.8f, darken(activeColor, 0.15f).withAlpha(a) },
-                                                        { 0.92f, activeColor.withAlpha(a) },
-                                                        { 1.0f, lighten(activeColor, 0.15f).withAlpha(a) } }));
+        g.setGradientFill(radial(cx, cy + 1.0f, 7.8f, { { 0.0f, darken(litColour(), 0.3f).withAlpha(a) },
+                                                        { 0.8f, darken(litColour(), 0.15f).withAlpha(a) },
+                                                        { 0.92f, litColour().withAlpha(a) },
+                                                        { 1.0f, lighten(litColour(), 0.15f).withAlpha(a) } }));
         g.fillEllipse(circle(cx, cy, 7.8f));
     }
     {

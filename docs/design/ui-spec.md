@@ -34,40 +34,43 @@
 
 All colours are sRGB hex. Use `juce::Colour::fromString()` or define as constants.
 
-**Contrast floor.** Every tier that carries text clears 4.5:1 against `panel` (#111118):
-`dim` 4.7:1, `label` 7.3:1, `text` 10.8:1, `bright` 14.2:1. `muted` sits at 3.5:1 and is
-therefore **decoration only** — tick marks and meter grid, never a glyph. The light theme in
-`ColourPalette.h::setTheme()` mirrors these ratios against #FFFFFF. Anything added to the
-ramp must hold this floor in both themes.
+The Monolit Beatz palette: brand red on neutral black, charcoal and silver, shared with the
+Distortion plugin and monolitbeatz.com. The neutrals carry no tint (R = G = B).
+
+**Contrast floor.** Every tier that carries text, and `accent`, clears 4.5:1 against `panel` in
+both themes (`tests/gui_brand_tests.cpp`). `muted` does not and is therefore **decoration only**:
+tick marks and meter grid, never a glyph. Anything added to the ramp must hold this floor in both
+themes. The table gives the dark values; the light ones are in `ColourPalette.h::setTheme()`.
 
 ```
 ROLE              HEX        USAGE
 ─────────────────────────────────────────────────────────
-bg                #08080C    App background (bottom)
-bg2               #0B0B10    App background (top of gradient)
-surface           #0F0F15    Knob bodies, input fields, readouts
-panel             #111118    Header/footer bars, section bars
-panelLight        #14141C    Hovered/active section bar bg
-border            #1A1A24    All borders, dividers, 1px lines
-borderHi          #252533    Hover borders, drop zone dashed
-track             #262635    Inactive arc segments, meter bg, toggle off
-muted             #6A6A80    Minor ticks, inactive dots — DECORATION ONLY
-dim               #7E7E96    Major ticks, numbered scale, secondary text
-label             #A0A0B8    Knob labels, section labels, toggle labels
-text              #C4C4D4    Body text, IR list text, state values
-bright            #E0E0EA    Value readouts, preset name, active labels
-white             #F5F5F9    Knob pointer stroke
+bg                #0A0A0A    App background (bottom)
+bg2               #0C0C0C    App background (top of gradient)
+surface           #101010    Knob bodies, input fields, readouts
+panel             #121212    Header/footer bars, section bars
+panelLight        #161616    Hovered/active section bar bg
+border            #1E1E1E    All borders, dividers, 1px lines
+borderHi          #2A2A2A    Hover borders, drop zone dashed
+track             #2B2B2B    Inactive arc segments, meter bg, toggle off
+muted             #6E6E6E    Minor ticks, inactive dots — DECORATION ONLY
+dim               #828282    Major ticks, numbered scale, secondary text
+label             #A6A6A6    Knob labels, section labels, toggle labels
+text              #C8C8C8    Body text, IR list text, state values
+bright            #E2E2E2    Value readouts, product name, active labels
+white             #F6F6F6    Knob pointer stroke
 
-accent            #FF6600    Primary orange — active arcs, notch pointer,
-                             toggles on, section labels active, gear icon
-accentDim         #CC5200    Scrollbar thumb, accent subdued
-accentLo          #993D00    Section heading labels (SUPPLY, STATE, etc.)
-accentGlow        rgba(255,102,0,0.12)   Arc glow filter
+accent            #FF0044    Brand red — active arcs, toggles on, active
+                             section labels, gear icon (light: #CC0000)
+accentDim         #CC0036    Scrollbar thumb, accent subdued
+accentLo          #CC0036    Section heading labels (SUPPLY, STATE, etc.)
+onAccent          #FFFFFF    Text on an accent fill, both themes
+glowHot           #FF6600    Cab piping glow when driven hard (from accent)
 
-green             #2DD4A0    VU meter bottom segments, PWR toggle on, license badge
+green             #2DD4A0    VU meter bottom segments, license badge
 greenDim          #1A8060    Supply bar gradient start, license border
 yellow            #E8C840    VU meter mid-high segments (70–85%)
-red               #E84040    VU meter peak segments (>85%)
+red               #E84040    VU meter peak segments (>85%), power lamp
 teal              #00CCB0    Supply rail bar fill (end)
 tealDim           #009980    Supply rail bar fill (start)
 ```
@@ -108,7 +111,7 @@ body     11.0     knob labels, section-bar titles, effect card titles,
                   header title, IR list items, tuner frequency readout
 value    12.5     knob value readouts, preset display, popup menus,
                   tuner cents markers
-title    14.0     logo "SR", settings panel header
+title    14.0     product name, settings panel header
 hero     22.0     tuner note name
 ```
 
@@ -120,11 +123,9 @@ whole UI from that one block.
 ```
 CONTEXT                    SIZE    WEIGHT   TRACKING   FONT
 ──────────────────────────────────────────────────────────────
-Logo "SR"                  14px    700      -0.5px     Space Mono
 Header title               10px    400      2px        Space Mono
 Preset display             10px    400      0.5px      Space Mono
 Preset arrows              11px    400      —          Space Mono
-Brand "MONOLIT"            8px     400      2.5px      Space Mono
 Knob value readout         11px    400      0.5px      Space Mono
 Knob label                 9px     500      3px        Space Mono
 Knob numbered scale        7px     400      —          Space Mono
@@ -214,22 +215,20 @@ The plugin is a vertical stack of sections. Each section is full-width.
 ### 4.1 Header Bar
 
 - **Height**: 38px
-- **Background**: `panel` (#111118)
+- **Background**: `panel`
 - **Border**: bottom 1px `border`
 - **Padding**: 0 20px
 - **Layout**: flex row, space-between, vertically centered
 - **Position**: relative (for settings panel overlay)
 
 **Left group** (flex row, gap 10px):
-- Logo text "SR" — 14px bold, `accent` colour
-- Vertical divider — 1px wide × 16px tall, `border` colour
-- Title "SILENT RIOT" — 10px, `label` colour, letter-spacing 2px
+- Product name "SILENT RIOT": `title` bold, `bright`
 
 **Center** (absolutely positioned at 50%, translateX -50%):
 - Preset selector (see §5.4)
 
 **Right group** (flex row, gap 10px):
-- "MONOLIT" text — 8px, `muted` colour, letter-spacing 2.5px
+- The solid "MONOLIT beatz" logo (`src/gui/BrandLogo.h`), 13px high, always #FF0044
 - Settings gear icon button (see §5.6)
 
 ### 4.2 Main Body
@@ -326,7 +325,7 @@ This is a custom `juce::Slider` with `RotaryHorizontalVerticalDrag` style and a 
 - Tip: at `knobR + 1` from center, along the current angle
 - Base corners: at `knobR - 7` from center, at `angle ± 8°`
 - Fill: `accent`, opacity 0.9
-- This is the key visual — a bright orange triangle notch cut into the rim
+- This is the key visual — a bright accent triangle notch cut into the rim
 
 #### Value readout (below knob)
 - Separate `juce::Label` or paint in the parent

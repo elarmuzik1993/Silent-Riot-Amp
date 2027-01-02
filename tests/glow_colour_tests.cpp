@@ -124,7 +124,7 @@ TEST_CASE("Glow colour: alpha rises monotonically with level, up to the ceiling"
     }
 }
 
-TEST_CASE("Glow colour: heat moves the hue from accent to red, not only the alpha", "[gui][glow]")
+TEST_CASE("Glow colour: heat moves the hue from accent to glowHot, not only the alpha", "[gui][glow]")
 {
     for (int theme : kThemes)
     {
@@ -135,7 +135,7 @@ TEST_CASE("Glow colour: heat moves the hue from accent to red, not only the alph
         const float tol = 1.5f / 360.0f;   // 8-bit rounding of the HSB round trip
 
         CHECK(hueDistance(clean.getHue(), sr::Colours::accent.getHue()) < tol);
-        CHECK(hueDistance(hot.getHue(), sr::Colours::red.getHue()) < tol);
+        CHECK(hueDistance(hot.getHue(), sr::Colours::glowHot.getHue()) < tol);
         CHECK(hueDistance(clean.getHue(), hot.getHue()) > 10.0f / 360.0f);
 
         // Mid-ramp sits between the ends in hue, clear of both
@@ -348,7 +348,7 @@ TEST_CASE("Cab: the halo falls off smoothly away from the piping, with no bands"
         const float l = lit.getPixelAt(x, y).getRed(), i = idle.getPixelAt(x, y).getRed();
         return i > 215.0f ? -1.0f : (l - i) / (255.0f - i);
     };
-    // The top run of piping: the first orange row from the top of the idle cab
+    // The top run of piping: the first accent row from the top of the idle cab
     int pipe = -1;
     for (int y = 0; y < lit.getHeight() / 2 && pipe < 0; ++y)
     {

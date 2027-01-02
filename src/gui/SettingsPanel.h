@@ -41,6 +41,7 @@ public:
     static constexpr int kDividerH   = 2 * kDividerGap + 1;
     static constexpr int kGutter     = 32;  // between the two columns
     static constexpr int kLabelGap   = 14;  // row label to its control
+    static constexpr int kAboutLogoH = 11;  // the maker's logo, on the ABOUT head's line
     static constexpr int kAboutH     = 34;  // two ABOUT text lines / the licence pill
     static constexpr int kCloseSize  = 28;  // close button hit target
     static constexpr int kRowsPerColumn = 3;
@@ -81,7 +82,7 @@ public:
         Row input;
         juce::Rectangle<int> leftHead, rightHead;
         std::array<Row, kRowsPerColumn> left, right;
-        juce::Rectangle<int> aboutDivider, aboutHead, aboutName, aboutDetail, licence;
+        juce::Rectangle<int> aboutDivider, aboutHead, aboutLogo, aboutName, aboutDetail, licence;
     };
     // Every rectangle for the panel's current width and sections.
     Layout layout() const;

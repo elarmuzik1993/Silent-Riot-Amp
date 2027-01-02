@@ -88,7 +88,7 @@ void SegmentedSelector::paint(juce::Graphics& g)
         {
             g.setColour(Colours::accent);
             g.fillRoundedRectangle(cell.reduced(1.0f), 3.0f);
-            g.setColour(Colours::white);
+            g.setColour(Colours::onAccent);
         }
         else
         {

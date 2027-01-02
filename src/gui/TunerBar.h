@@ -8,7 +8,7 @@
 
 namespace sr {
 
-// Compact toggle button ("MUTE") painted as a pill — orange when engaged.
+// Compact toggle button ("MUTE") painted as a pill — accent when engaged.
 // A juce::Button so it wires straight to an APVTS ButtonAttachment.
 class MuteButton : public juce::Button {
 public:

@@ -6,7 +6,7 @@
 namespace sr {
 
 // The IR LOADER's CAB view: a 2x12 cabinet front (tolex, plain black
-// corner caps, orange piping, a black expanded-metal grille with the two
+// corner caps, accent-red piping, a black expanded-metal grille with the two
 // speakers showing through) at 2:1, round arrow buttons either side of it
 // that step the cab, and the name of what is playing underneath. Drawn in
 // code so it follows the theme and the UI scale.
@@ -28,7 +28,7 @@ public:
     void setDragOver(bool over);
 
     // Output level and compression heat, 0..1 each (sanitised): lights the
-    // cab's orange piping bead with glowBeadColour(), the same live signal
+    // cab's piping bead with glowBeadColour(), the same live signal
     // state the amp plate used to carry: a soft blurred halo (dark palette)
     // plus a lit core, or a tinted bead (light palette). Repaints only on a
     // visible move, or to/from exactly 0, so a silent amp stays idle. Drawn

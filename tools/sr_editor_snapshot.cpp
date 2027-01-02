@@ -20,8 +20,8 @@
 // `font=` draws the whole UI in another typeface (Fonts::previewUIFont), to compare
 // candidate fonts before embedding one. `drive=` forces the
 // lamp bloom and the cab's piping glow (AmpFaceplate/CabinetView::setDrive, 0..1 each), set after the
-// editor settles so its own timer cannot overwrite it before the paint. Panel states go through the same apvts
-// properties the editor restores from, so the panels snap open with no
+// editor settles so its own timer cannot overwrite it before the paint. Panel states go through the same saved
+// settings (setUIProperty) the editor restores from, so the panels snap open with no
 // animation. Paints offscreen via paintEntireComponent; on Linux the editor
 // still opens an X11 connection, so run it under Xvfb (xvfb-run) when
 // there is no display.
@@ -60,18 +60,17 @@ int main(int argc, char** argv)
     bool openSettings = false, settingsInput = false;
     juce::AudioDeviceManager deviceManager;   // only for settings=input; never opened
 
-    auto& state = proc->apvts.state;
-    state.setProperty("fxPanelOpen",  false, nullptr);
-    state.setProperty("irPanelOpen",  false, nullptr);
-    state.setProperty("advPanelOpen", false, nullptr);
-    state.setProperty("tooltips",     false, nullptr);
+    proc->setUIProperty("fxPanelOpen",  false);
+    proc->setUIProperty("irPanelOpen",  false);
+    proc->setUIProperty("advPanelOpen", false);
+    proc->setUIProperty("tooltips",     false);
 
     for (int i = 2; i < argc; ++i)
     {
         const juce::String arg(argv[i]);
-        if (arg == "fx")  state.setProperty("fxPanelOpen",  true, nullptr);
-        if (arg == "ir")  state.setProperty("irPanelOpen",  true, nullptr);
-        if (arg == "adv") state.setProperty("advPanelOpen", true, nullptr);
+        if (arg == "fx")  proc->setUIProperty("fxPanelOpen",  true);
+        if (arg == "ir")  proc->setUIProperty("irPanelOpen",  true);
+        if (arg == "adv") proc->setUIProperty("advPanelOpen", true);
         if (arg == "off")
             proc->apvts.getParameter(sr::Params::IDs::POWER)->setValueNotifyingHost(0.0f);
         if (arg.startsWith("set="))
@@ -87,9 +86,9 @@ int main(int argc, char** argv)
                     arg.fromFirstOccurrenceOf("=", false, false))))
                 juce::Logger::writeToLog("Couldn't load " + arg);
         if (arg.startsWith("irview="))
-            state.setProperty("irView", arg.fromFirstOccurrenceOf("=", false, false).getIntValue(), nullptr);
+            proc->setUIProperty("irView", arg.fromFirstOccurrenceOf("=", false, false).getIntValue());
         if (arg.startsWith("theme="))
-            state.setProperty("theme", arg.fromFirstOccurrenceOf("=", false, false).getIntValue(), nullptr);
+            proc->setUIProperty("theme", arg.fromFirstOccurrenceOf("=", false, false).getIntValue());
         if (arg.startsWith("font="))
         {
             const auto load = [](const juce::String& path) -> juce::Typeface::Ptr {
@@ -108,7 +107,7 @@ int main(int argc, char** argv)
         if (arg == "settings") openSettings = true;
         if (arg == "settings=input") openSettings = settingsInput = true;
         if (arg.startsWith("scale="))
-            state.setProperty("uiScale", arg.fromFirstOccurrenceOf("=", false, false).getIntValue(), nullptr);
+            proc->setUIProperty("uiScale", arg.fromFirstOccurrenceOf("=", false, false).getIntValue());
     }
 
     std::unique_ptr<juce::AudioProcessorEditor> editor(proc->createEditor());

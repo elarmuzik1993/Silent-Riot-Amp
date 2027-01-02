@@ -66,7 +66,7 @@ void boxBlur3(std::vector<float>& px, int w, int h, float sigma)
     }
 }
 
-// The orange piping bead around the grille, as paintCabinet() lays it out, and
+// The accent-coloured piping bead around the grille, as paintCabinet() lays it out, and
 // the stretch of its bottom run that has torn out of the channel (no glow there).
 struct Piping { juce::Rectangle<float> bead; float radius; juce::Rectangle<float> gap; };
 
@@ -604,7 +604,7 @@ void CabinetView::paintCabinet(juce::Graphics& g, juce::Rectangle<float> b, floa
         g.fillRect(grille.withHeight(10.0f));
     }
 
-    // Piping: an orange bead around the grille, the faceplate's one accent
+    // Piping: an accent bead around the grille, the faceplate's one accent
     // colour, with a dark seam outside it
     g.setColour(Colours::bg.withAlpha(0.8f));
     g.drawRoundedRectangle(grille.expanded(3.0f), gr + 3.0f, 1.0f);
