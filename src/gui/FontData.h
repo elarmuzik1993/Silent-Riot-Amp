@@ -26,7 +26,7 @@ namespace Sizes {
     inline constexpr float small = 10.0f;   // secondary labels, toggles, meters, footer
     inline constexpr float body  = 11.0f;   // knob names, section titles, list rows
     inline constexpr float value = 12.5f;   // knob readouts, preset name, popup menus
-    inline constexpr float title = 14.0f;   // logo, settings header
+    inline constexpr float title = 14.0f;   // product name, settings header
     inline constexpr float hero  = 22.0f;   // tuner note name
 }
 

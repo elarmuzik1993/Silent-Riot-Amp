@@ -27,6 +27,9 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
 
+    // Where the product name and the maker's logo are painted.
+    juce::Rectangle<float> nameArea() const;
+    juce::Rectangle<float> logoArea() const;
 
     std::function<void()> onGearClick;
 
@@ -45,6 +48,7 @@ private:
     float gearRotation = 0.0f; // 0=inactive, 60=active (animated degrees)
 
     static constexpr float barHeight = 38.0f;
+    static constexpr float kLogoH    = 13.0f;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HeaderBar)
 };
 

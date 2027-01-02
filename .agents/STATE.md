@@ -1,12 +1,12 @@
 # State
 
-_Updated 2027-01-01 (macOS: VST3, AU and Standalone, #69)_
+_Updated 2027-01-02 (Monolit Beatz look for the UI)_
 
 ## Now
 - Silent Riot (JUCE 7), GPL-3.0-or-later, free, public on GitHub. Released: `v0.4.0`, Linux .tar.gz and
   Windows .zip (+ .sha256), body = CHANGELOG `[0.4.0]`. `tone-v1` = e56ab9f.
 - In `main`, not released (CHANGELOG `[Unreleased]`): macOS VST3, AU and Standalone; IR LOADER panel sync
-  (#43); footer OS readout. `CMakeLists.txt` still says 0.4.0.
+  (#43); footer OS readout; the Monolit Beatz look (`docs/plans/2027-01-02-monolit-brand-ui.md`). `CMakeLists.txt` still says 0.4.0.
 - macOS package: `scripts/package_macos.sh`, run by `release.yml` and CI `build-macos` (+ auval). Ad-hoc signed.
 - Tone frozen at `tone-v1` (`docs/dev/tone-lock.md`); the lock also passes on Apple Silicon.
 - CI gates and what each covers: `docs/dev/testing.md`, `.github/workflows/build.yml`. `ubuntu-latest` is
@@ -20,12 +20,10 @@ _Updated 2027-01-01 (macOS: VST3, AU and Standalone, #69)_
    GarageBand), an Intel Mac if possible. Then close #69.
 2. Release it: run `release.yml` by hand as a dry run (`package-macos` has never run), then follow
    CONTRIBUTING.md, Releasing. Suggested version 0.5.0; owner decides.
-3. Fix `tools/sr_editor_snapshot.cpp`: it writes panel, theme and scale settings to `apvts.state`, but since
-   #81 the editor reads them through `setUIProperty`, so `fx`, `adv`, `theme=`, `scale=` do nothing.
-4. Owner settings: create the `tone` label; private vulnerability reporting; "Keep my email addresses
+3. Owner settings: create the `tone` label; private vulnerability reporting; "Keep my email addresses
    private"; delete stale branches (keep `main`, `feat/neural-hybrid-blend-sketch`).
-5. Fix #45 (window not clamped to the screen). Owner call first: scroll, or refuse a panel that won't fit.
-6. Later: donation platform (`docs/plans/2026-10-28-open-source-docs-prep.md` step 9); installers (#46/#47);
+4. Fix #45 (window not clamped to the screen). Owner call first: scroll, or refuse a panel that won't fit.
+5. Later: donation platform (`docs/plans/2026-10-28-open-source-docs-prep.md` step 9); installers (#46/#47);
    own/CC0 photos for the two Pexels textures; E3 aliasing fix → owner A/B → `tone-v2`.
 
 ## Decisions

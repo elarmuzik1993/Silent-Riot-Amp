@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Boris Miscenco
 #include "HeaderBar.h"
+#include "BrandLogo.h"
 #include "ColourPalette.h"
 #include "FontData.h"
 
@@ -71,32 +72,29 @@ void HeaderBar::timerCallback()
     repaint();
 }
 
+juce::Rectangle<float> HeaderBar::nameArea() const
+{
+    return { 16.0f, 0.0f, 140.0f, static_cast<float>(getHeight()) };
+}
+
+juce::Rectangle<float> HeaderBar::logoArea() const
+{
+    const float w = BrandLogo::widthFor(kLogoH);
+    const float right = static_cast<float>(gearButton.getX()) - 14.0f;
+    return { right - w, (static_cast<float>(getHeight()) - kLogoH) * 0.5f, w, kLogoH };
+}
+
 void HeaderBar::paint(juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
 
-    // Left: "SR" brand + divider + "SILENT RIOT"
-    float x = 16.0f;
+    // Left: the product name
     g.setFont(Fonts::ui(Fonts::Sizes::title, true));
-    g.setColour(Colours::accent);
-    g.drawText("SR", juce::Rectangle<float>(x, 0.0f, 28.0f, bounds.getHeight()),
-               juce::Justification::centredLeft, false);
-    x += 30.0f;
+    g.setColour(Colours::bright);
+    g.drawText("SILENT RIOT", nameArea(), juce::Justification::centredLeft, false);
 
-    g.setColour(Colours::border);
-    g.fillRect(x, 10.0f, 1.0f, bounds.getHeight() - 20.0f);
-    x += 8.0f;
-
-    g.setFont(Fonts::ui(Fonts::Sizes::body));
-    g.setColour(Colours::label);
-    g.drawText("SILENT RIOT", juce::Rectangle<float>(x, 0.0f, 100.0f, bounds.getHeight()),
-               juce::Justification::centredLeft, false);
-
-    // Right: "MONOLIT" + gear icon
-    g.setFont(Fonts::ui(Fonts::Sizes::small));
-    g.setColour(Colours::dim);
-    g.drawText("MONOLIT", juce::Rectangle<float>(bounds.getWidth() - 100.0f, 0.0f, 56.0f, bounds.getHeight()),
-               juce::Justification::centredRight, false);
+    // Right: the maker's logo + gear icon
+    BrandLogo::draw(g, logoArea());
 
     // Gear icon
     auto gearArea = juce::Rectangle<float>(bounds.getWidth() - 36.0f, 7.0f, 24.0f, 24.0f);

@@ -9,7 +9,11 @@ class ToggleSwitch : public juce::Component,
                      public juce::SettableTooltipClient,
                      private juce::Timer {
 public:
-    ToggleSwitch(const juce::String& label, juce::Colour activeColor = juce::Colour(0xFFFF6600));
+    ToggleSwitch(const juce::String& label, juce::Colour fixedColour = {});
+
+    // What the lamp lights in: the constructor's colour, or the current theme's
+    // accent when none was given.
+    juce::Colour litColour() const;
     void paint(juce::Graphics&) override;
     void mouseDown(const juce::MouseEvent&) override;
     bool keyPressed(const juce::KeyPress&) override;
@@ -26,9 +30,9 @@ public:
 
     // How the state is drawn under the label.
     //   Switch — a satin-black bat toggle through a hex nut on a glass ring that
-    //            lights in activeColor; lever up is on. The amp row uses this.
+    //            lights in litColour(); lever up is on. The amp row uses this.
     //   Jewel  — a small glass jewel in a chrome bezel (the pilot lamp's glass,
-    //            AmpFaceplate::paintLamp), lit in activeColor, with the label
+    //            AmpFaceplate::paintLamp), lit in litColour(), with the label
     //            to its left rather than above, so it fits a card's title row.
     //            The effects cards use this.
     // Both animate off the same thumbPos, so the jewel fades rather than snaps.
@@ -62,7 +66,7 @@ private:
 
     juce::ToggleButton button;
     juce::String label;
-    juce::Colour activeColor;
+    juce::Colour fixedColour;   // transparent: follow Colours::accent
     Style style = Style::Switch;
     bool showLabel = true;
     float thumbPos = 0.0f; // 0=off, 1=on (animated)

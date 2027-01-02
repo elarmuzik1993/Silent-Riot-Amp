@@ -147,6 +147,9 @@ attribution required, but not redistributable on their own as stock photos. They
 covered by the GPL; they are embedded in the plugin as artwork. The renders in the plugin
 paint over them (tint, wear, glow).
 
+The "MONOLIT beatz" logo (`src/gui/BrandLogo.h`) is the author's own mark, traced from the
+Monolit Beatz website's logo.
+
 ### Test fixtures
 
 `tests/di_sample_82hz.raw` is a guitar DI recording made by the author, and covered by the

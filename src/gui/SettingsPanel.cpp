@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Boris Miscenco
 #include "SettingsPanel.h"
+#include "BrandLogo.h"
 #include "ColourPalette.h"
 #include "FontData.h"
 
@@ -158,7 +159,9 @@ SettingsPanel::Layout SettingsPanel::layout() const
 
     L.aboutDivider = { kPad, y + kDividerGap, innerW, 1 };
     y += kDividerH;
-    L.aboutHead = { kPad, y, innerW, kHeadH };
+    L.aboutHead = { leftX, y, colW, kHeadH };
+    const int logoW = juce::roundToInt(BrandLogo::widthFor(static_cast<float>(kAboutLogoH)));
+    L.aboutLogo = { rightX + colW - logoW, y + (kHeadH - kAboutLogoH) / 2, logoW, kAboutLogoH };
     y += kHeadH + kHeadGap;
     L.aboutName   = { leftX, y,      colW, kAboutH / 2 + 1 };
     L.aboutDetail = { leftX, y + kAboutH / 2 + 1, colW, kAboutH / 2 - 1 };
@@ -241,6 +244,7 @@ void SettingsPanel::paint(juce::Graphics& g)
     // ── ABOUT ──
     divider(L.aboutDivider);
     head(L.aboutHead, "ABOUT");
+    BrandLogo::draw(g, L.aboutLogo.toFloat());
 
     const auto nameFont = Fonts::ui(Fonts::Sizes::body, true);
     g.setFont(nameFont);
@@ -256,9 +260,9 @@ void SettingsPanel::paint(juce::Graphics& g)
     g.setFont(Fonts::ui(Fonts::Sizes::small));
     g.setColour(Colours::label);
    #if JUCE_MAC
-    const auto formats = juce::CharPointer_UTF8("VST3 / AU / Standalone \xe2\x80\x94 Monolit Beatz");
+    const juce::String formats = "VST3 / AU / Standalone";
    #else
-    const auto formats = juce::CharPointer_UTF8("VST3 / Standalone \xe2\x80\x94 Monolit Beatz");
+    const juce::String formats = "VST3 / Standalone";
    #endif
     g.drawText(formats, L.aboutDetail,
                juce::Justification::centredLeft, false);

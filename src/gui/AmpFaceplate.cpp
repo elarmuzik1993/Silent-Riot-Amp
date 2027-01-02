@@ -46,9 +46,9 @@ juce::Colour glowBeadColour(float level, float heat)
 {
     const float lv = sanitiseUnit(level), ht = sanitiseUnit(heat);
 
-    // Hue along the shorter arc from accent to red, so the ramp never swings
+    // Hue along the shorter arc from accent to glowHot, so the ramp never swings
     // through green or blue whatever the palette holds.
-    const juce::Colour from = Colours::accent, to = Colours::red;
+    const juce::Colour from = Colours::accent, to = Colours::glowHot;
     float dh = to.getHue() - from.getHue();
     if (dh > 0.5f)  dh -= 1.0f;
     if (dh < -0.5f) dh += 1.0f;
