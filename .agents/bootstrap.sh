@@ -8,6 +8,10 @@
 # Python packages are for the sign-off harness in tools/ (not part of verify).
 set -eu
 
+# The packages below are Ubuntu's. Elsewhere (a Mac's merge gate runs this too)
+# the build tools come from the machine's own setup: docs/dev/building.md.
+[ "$(uname -s)" = Linux ] || exit 0
+
 # Already provisioned: the header whose absence breaks juceaide's build.
 if [ -f /usr/include/X11/extensions/Xrandr.h ] && command -v ninja >/dev/null; then
     exit 0
